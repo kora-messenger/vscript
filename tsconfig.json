@@ -1,25 +1,12 @@
 {
+  "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "target": "ES2022",
-    "lib": ["ES2022"],
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
-    "noImplicitOverride": true,
-    "noImplicitReturns": true,
-    "noFallthroughCasesInSwitch": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "useUnknownInCatchVariables": true,
-    "forceConsistentCasingInFileNames": true,
-    "isolatedModules": true,
-    "verbatimModuleSyntax": true,
-    "resolveJsonModule": true,
-    "skipLibCheck": true,
-    "types": ["node"],
-    "noEmit": true
+    "noEmit": true,
+    "paths": {
+      "@vscript/lexer": ["./compiler/lexer/src/index.ts"],
+      "@vscript/ast": ["./compiler/ast/src/index.ts"],
+      "@vscript/parser": ["./compiler/parser/src/index.ts"]
+    }
   },
   "include": ["compiler/**/*.ts", "vitest.config.ts"]
 }
