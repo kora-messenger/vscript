@@ -12,9 +12,9 @@
     "compiler/*"
   ],
   "scripts": {
-    "build": "tsc -b",
-    "clean": "rm -rf dist compiler/*/dist *.tsbuildinfo compiler/*/*.tsbuildinfo",
-    "typecheck": "tsc -b --force",
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "rm -rf compiler/*/dist *.tsbuildinfo compiler/*/*.tsbuildinfo",
+    "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
