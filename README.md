@@ -17,7 +17,7 @@ otherwise.
 | Component                            | State                                        | Evidence                                           |
 | ------------------------------------ | -------------------------------------------- | -------------------------------------------------- |
 | Language specification v0.1          | **implemented**                              | `specification/`, audited for internal consistency |
-| Conformance suite                    | **implemented** (lexical category checkable) | `conformance/`, 41 programs                        |
+| Conformance suite                    | **implemented** (lexical category checkable) | `conformance/`, 55 programs                        |
 | Lexer                                | **implemented**                              | `compiler/lexer`, 136 tests                        |
 | Token dumper (`vsc-lex`)             | **implemented**                              | `compiler/lexer/src/dump.ts`                       |
 | Parser and AST                       | not started                                  | Milestone 2                                        |
