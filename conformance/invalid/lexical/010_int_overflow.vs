@@ -1,0 +1,4 @@
+// EXPECT-ERROR: VSC1004
+fn main() {
+  let n = 9223372036854775808
+}
