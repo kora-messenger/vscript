@@ -12,7 +12,7 @@
     "compiler/*"
   ],
   "scripts": {
-    "build": "npm run build -w @vscript/ast && npm run build -w @vscript/lexer && npm run build -w @vscript/parser",
+    "build": "npm run build -w @vscript/lexer && npm run build -w @vscript/ast && npm run build -w @vscript/parser",
     "clean": "rm -rf compiler/*/dist *.tsbuildinfo compiler/*/*.tsbuildinfo",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
