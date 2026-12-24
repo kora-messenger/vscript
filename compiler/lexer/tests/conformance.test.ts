@@ -5,8 +5,8 @@
  * lex with zero diagnostics, and every program in conformance/invalid/lexical must report the
  * code declared in its EXPECT-ERROR comment.
  *
- * The syntax and type categories cannot be checked until the parser and checker exist. They are
- * counted and reported as PENDING, never as passing.
+ * The type category cannot be checked until the checker exists. It is counted and reported as
+ * PENDING, never as passing. The syntax category is checked by the parser suite (Milestone 2).
  */
 
 import { readdirSync, readFileSync } from 'node:fs';
@@ -92,7 +92,8 @@ describe('conformance: invalid lexical programs report their declared code', () 
 describe('conformance: categories that cannot be checked yet are pending', () => {
   const pending: Array<{ category: string; files: number }> = [];
 
-  for (const category of ['syntax', 'type']) {
+  // The syntax category became checkable in Milestone 2 and is asserted by the parser suite.
+  for (const category of ['type']) {
     const files = walk(join(ROOT, 'conformance', 'invalid', category));
     pending.push({ category, files: files.length });
   }
@@ -109,8 +110,8 @@ describe('conformance: categories that cannot be checked yet are pending', () =>
     for (const { text } of all) {
       expect(declaredCodes(text).length).toBeGreaterThan(0);
     }
-    // Reported as pending on purpose: the lexical milestone does not parse.
-    expect(pending.map((entry) => entry.category)).toEqual(['syntax', 'type']);
+    // Reported as pending on purpose: the lexer milestone does not type check.
+    expect(pending.map((entry) => entry.category)).toEqual(['type']);
   });
 });
 

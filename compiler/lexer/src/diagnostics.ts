@@ -34,6 +34,7 @@ export const DiagnosticCode = {
   UnexpectedToken: 'VSC2008',
   UnclosedDelimiter: 'VSC2009',
   MissingExpression: 'VSC2010',
+  NestingTooDeep: 'VSC2011',
 
   // Types (VSC3xxx)
   UnderscoreBinding: 'VSC3001',
