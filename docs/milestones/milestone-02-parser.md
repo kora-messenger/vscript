@@ -127,7 +127,13 @@ Two defects were found by running the gates rather than by reading the code:
 ## 7. Commit SHAs
 
 ```
-
+  a1d78d3 docs: record the milestone 2 commit SHAs and CI result
+  178fbb2 fix(build): declare the lexer dependency of the AST package
+  72655ff docs: milestone 2 report and the rules the parser forced
+  433f6c2 test(parser): parser suite and strict conformance for the syntax category
+  f5d03e1 feat(parser): recursive descent parser for VScript 0.1
+  5ebea2b feat(ast): abstract syntax tree for VScript 0.1
+  d00f5be docs: milestone 1 report and corrected program counts
 ```
 
 Pushed to `kora-messenger/vscript` on `main`; GitHub Actions green on Node 20 and 22 at
