@@ -56,6 +56,7 @@ Rules:
 | `VSC2008` | unexpected token / expected a specific token             |
 | `VSC2009` | unclosed delimiter                                       |
 | `VSC2010` | empty expression where one is required                   |
+| `VSC2011` | nesting deeper than the implementation limit             |
 
 ## 4. Type diagnostics (`VSC3xxx`)
 

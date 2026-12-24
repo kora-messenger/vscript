@@ -50,7 +50,7 @@ constDecl    := 'const' IDENT ':' type '=' constExpr TERM
 
 fnDecl       := 'fn' IDENT '(' [ paramList ] ')' [ '->' type ] block
 
-paramList    := param { ',' param }
+paramList    := param { ',' param } [ ',' ]
 param        := IDENT ':' type
 
 structDecl   := 'struct' IDENT '{' { structMember } '}'
@@ -68,7 +68,7 @@ trailing comma is permitted.
 ```
 type         := typeName [ typeArgs ] [ '?' ]
 typeName     := 'Int' | 'Float' | 'Bool' | 'String' | 'Unit' | 'List' | 'Map' | IDENT
-typeArgs     := '<' type { ',' type } '>'
+typeArgs     := '<' type { ',' type } [ ',' ] '>'
 ```
 
 `fn(T1, T2) -> R` as a type annotation is written `fnType`:
@@ -118,6 +118,10 @@ exprStmt     := expression TERM
 statements. It is not required after a block-closing `}` of `if`, `while`, `for`, `try` or a
 function body.
 
+A `TERM` is also not required directly before a closing `}`: the end of the block is
+unambiguous, so `fn main() { let a = 1 }` and `struct P { x: Int }` are valid. A missing `TERM`
+before any other token is a syntax error (`VSC2007`).
+
 ### 2.5 Expressions
 
 Precedence, highest first, matching `LANGUAGE.md` §7.2:
@@ -135,7 +139,8 @@ additive     := multiplicative { ( '+' | '-' ) multiplicative }
 multiplicative := unary { ( '*' | '/' | '%' ) unary }
 unary        := ( '-' | '!' ) unary | postfix
 postfix      := primary { '.' IDENT | '(' [ argList ] ')' | '[' expression ']' }
-argList      := expression { ',' expression }
+argList      := arg { ',' arg } [ ',' ]
+arg             := [ IDENT ':' ] expression
 primary      := INT | FLOAT | STRING | 'true' | 'false' | 'nil'
               | IDENT
               | '(' expression ')'
@@ -152,6 +157,13 @@ fieldInit    := IDENT ':' expression
 Equality, comparison and range are non-associative: `a == b == c` and `a < b < c` and `a..b..c`
 are syntax errors (`VSC2002`).
 
+Trailing commas are accepted in argument lists, parameter lists, type argument lists and all three
+literal forms, because the closing delimiter makes the end unambiguous.
+
+A call argument may carry a label, `scaled(by: 2)`. A label is documentation and matching support
+for the reader; positional and labelled arguments cannot be mixed arbitrarily, and the rule that
+binds them to parameters is stated in `LANGUAGE.md` §8.
+
 Inside a list, map or struct literal the parser ignores `TERM` tokens, so a literal may span
 lines. This is a parser rule, not a lexer rule: the lexer emits terminators inside `{ }` because
 `{ }` is also a block, and only the parser knows which one it is reading.
@@ -161,8 +173,13 @@ lines. This is a parser rule, not a lexer rule: the lexer emits terminators insi
 At the start of a statement, `{` begins a block. `Ident {` is a struct literal, and `Map {` is a
 map literal, only in expression position. Therefore a statement may not begin with a struct or map
 literal; `Point { x: 1 }` on its own line is a syntax error (`VSC2003`). Assign it to a binding
-or call a function with it instead. This rule is stated here because it is the one place where
-VScript's grammar is context sensitive.
+or call a function with it instead.
+
+The same ambiguity exists in the condition of `if`, `while` and the iterable of `for`, where `{`
+starts the body rather than a literal: in `if flag {`, the `{` opens the block. A struct or map
+literal therefore may not appear unparenthesized in a condition. Write
+`if (Point { x: 1 }).x > 0 {` when a literal is genuinely needed there. This rule is stated here
+because it is the one place where VScript's grammar is context sensitive.
 
 ### 2.7 `self`
 

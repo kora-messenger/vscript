@@ -38,11 +38,13 @@ npm install
 
 npm run verify        # type check, lint, format check, tests, build
 
-node compiler/lexer/dist/dump.js examples/hello.vs
+node compiler/lexer/dist/dump.js examples/hello.vs   # tokens
+node compiler/parser/dist/cli.js examples/hello.vs   # syntax tree
 ```
 
-The dumper prints every token with its line, column, kind and literal value, and prints
-diagnostics in the format of `specification/ERRORS.md`. It exits 1 if a file has lexical errors.
+`vsc-lex` prints every token with its line, column, kind and literal value. `vsc-parse` prints the
+syntax tree and reports syntax errors. Both print diagnostics in the format of
+`specification/ERRORS.md` and exit 1 when a file has errors.
 
 ## The language in one screen
 
@@ -93,6 +95,8 @@ specification/   normative language documents (start with LANGUAGE.md)
 design/decisions/  architecture decision records
 phase-1/         milestone plan and status
 compiler/lexer/  lexer: tokens, spans, diagnostics, tests
+compiler/ast/    AST node definitions, spans, tree dumper
+compiler/parser/ parser: recursive descent, error recovery, tests
 conformance/     valid and invalid programs with expected diagnostics
 examples/        example programs
 docs/            style guide and implementation notes
@@ -114,14 +118,20 @@ npm run build         # tsc, emits compiler/lexer/dist
 ```
 
 A test is only reported as passing when it was executed. The conformance runner reports categories
-it cannot check yet as `pending`, never as passing.
+it cannot check yet as `pending`, never as passing. The syntax category asserts the exact set of
+diagnostic codes, so a parser that reports the right code plus noise fails.
 
 ## Known limitations
 
-- Only the lexer exists. There is no parser, no type checker and no execution yet, so no VScript
-  program can be run today.
-- The conformance categories `invalid/syntax` and `invalid/type` are declared but not checkable
-  until Milestones 2 and 4.
+- Only the lexer, AST and parser exist. There is no type checker and no execution yet, so no
+  VScript program can be run today.
+- The conformance category `invalid/type` is declared but not checkable until Milestone 4.
+- The parser does not validate semantics: `a + b = c` parses, because whether a target is
+  assignable is the checker's decision.
+- Nesting deeper than 256 parser levels is reported as `VSC2011` instead of being parsed, because
+  the parser is recursive descent and must not overflow the stack.
+- `as` in an import is an ordinary identifier, not a keyword, so it could also be used as a name.
+  Reserving it is a candidate change for 0.2.
 - Reference cycles will leak once the runtime exists; this is documented in `LANGUAGE.md` §14.
 - There is no remote package registry and no `vsc` command yet.
 
