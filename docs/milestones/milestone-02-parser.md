@@ -127,12 +127,11 @@ Two defects were found by running the gates rather than by reading the code:
 ## 7. Commit SHAs
 
 ```
-see the push that follows this report; the milestone is committed in four parts:
-  feat(ast): ...
-  feat(parser): ...
-  test(parser): ...
-  docs: milestone 2 report
+
 ```
+
+Pushed to `kora-messenger/vscript` on `main`; GitHub Actions green on Node 20 and 22 at
+`178fbb2`.
 
 ## 8. Remaining limitations
 
