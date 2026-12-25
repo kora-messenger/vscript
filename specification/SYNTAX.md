@@ -170,7 +170,11 @@ lines. This is a parser rule, not a lexer rule: the lexer emits terminators insi
 
 ### 2.6 The `{` disambiguation rule
 
-At the start of a statement, `{` begins a block. `Ident {` is a struct literal, and `Map {` is a
+At the start of a statement, `{` begins a block. A type name and a struct literal type may be qualified by a module alias (`shapes.Point`), which is
+the only way to name a type that lives in another module (MODULES.md section 4). More than one
+`.` is a syntax error.
+
+`Ident {` is a struct literal, and `Map {` is a
 map literal, only in expression position. Therefore a statement may not begin with a struct or map
 literal; `Point { x: 1 }` on its own line is a syntax error (`VSC2003`). Assign it to a binding
 or call a function with it instead.

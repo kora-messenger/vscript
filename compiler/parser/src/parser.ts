@@ -1028,7 +1028,9 @@ class Parser {
       return { kind: 'ErrorType', span: token.span };
     }
 
-    this.advance();
+    const qualified = this.parseDottedName();
+    const qualifiedName = qualified.name;
+    const qualifiedSpan = qualified.span;
     const typeArguments: TypeExpression[] = [];
     if (this.check(TokenKind.Lt)) {
       this.advance();
@@ -1054,10 +1056,10 @@ class Parser {
 
     let type: TypeExpression = {
       kind: 'NamedType',
-      name: token.lexeme,
-      nameSpan: token.span,
+      name: qualifiedName,
+      nameSpan: qualifiedSpan,
       typeArguments,
-      span: this.spanFrom(token.span, this.previousSpan()),
+      span: this.spanFrom(qualifiedSpan, this.previousSpan()),
     };
 
     if (this.check(TokenKind.Question)) {
@@ -1066,7 +1068,7 @@ class Parser {
       type = {
         kind: 'NullableType',
         base: type,
-        span: this.spanFrom(token.span, question.span),
+        span: this.spanFrom(qualifiedSpan, question.span),
       };
     }
     return type;
@@ -1452,7 +1454,7 @@ class Parser {
         return { kind: 'NilLiteral', span: token.span };
       }
       case TokenKind.Identifier: {
-        if (!noStructLiteral && this.peek(1).kind === TokenKind.LBrace) {
+        if (!noStructLiteral && this.looksLikeStructLiteral()) {
           if (token.lexeme === 'Map') {
             return this.parseMapLiteral();
           }
@@ -1567,8 +1569,7 @@ class Parser {
   }
 
   private parseStructLiteral(): Expression {
-    const typeToken = this.peek();
-    this.advance();
+    const typeToken = this.parseDottedName();
     const open = this.peek();
     this.advance(); // '{'
     const fields: StructFieldInitializer[] = [];
@@ -1615,7 +1616,7 @@ class Parser {
     this.expectClose(TokenKind.RBrace, open);
     return {
       kind: 'StructLiteral',
-      typeName: typeToken.lexeme,
+      typeName: typeToken.name,
       typeSpan: typeToken.span,
       fields,
       span: this.spanFrom(typeToken.span, this.previousSpan()),
@@ -1630,6 +1631,37 @@ class Parser {
    * A reserved word cannot be a name and the lexer has already reported VSC1011 for it, so it is
    * consumed as the name without a second diagnostic.
    */
+  /** Read `name` or `module.name`; used for type names and struct literal types. */
+  private parseDottedName(): { name: string; span: SourceSpan } {
+    const first = this.peek();
+    const parts: string[] = [first.lexeme];
+    let end = first.span;
+    this.advance();
+    while (this.check(TokenKind.Dot) && this.peek(1).kind === TokenKind.Identifier) {
+      this.advance();
+      const part = this.peek();
+      parts.push(part.lexeme);
+      end = part.span;
+      this.advance();
+    }
+    return { name: parts.join('.'), span: this.spanFrom(first.span, end) };
+  }
+
+  /** True when the tokens ahead are `Ident ('.' Ident)* '{'`, i.e. a struct literal. */
+  private looksLikeStructLiteral(): boolean {
+    let offset = 0;
+    if (this.peek(0).kind !== TokenKind.Identifier) return false;
+    for (;;) {
+      const next = this.peek(offset + 1);
+      const after = this.peek(offset + 2);
+      if (next.kind === TokenKind.Dot && after.kind === TokenKind.Identifier) {
+        offset += 2;
+        continue;
+      }
+      return next.kind === TokenKind.LBrace;
+    }
+  }
+
   private takeName(context: string): { name: string; token: Token } {
     const token = this.peek();
     if (token.kind === TokenKind.Identifier || token.kind === TokenKind.ReservedWord) {
