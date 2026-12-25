@@ -14,20 +14,20 @@ The project is at the start of Phase 1. This table is the authoritative statemen
 Anything not marked implemented does not exist yet, and no document in this repository claims
 otherwise.
 
-| Component                            | State                                        | Evidence                                           |
-| ------------------------------------ | -------------------------------------------- | -------------------------------------------------- |
-| Language specification v0.1          | **implemented**                              | `specification/`, audited for internal consistency |
-| Conformance suite                    | **implemented** (lexical category checkable) | `conformance/`, 55 programs                        |
-| Lexer                                | **implemented**                              | `compiler/lexer`, 136 tests                        |
-| Token dumper (`vsc-lex`)             | **implemented**                              | `compiler/lexer/src/dump.ts`                       |
-| Parser and AST                       | not started                                  | Milestone 2                                        |
-| Name resolver                        | not started                                  | Milestone 3                                        |
-| Type checker                         | not started                                  | Milestone 4                                        |
-| Bytecode compiler and VM             | not started                                  | Milestones 5–7                                     |
-| `vsc` CLI and standard library       | not started                                  | Milestone 8                                        |
-| Package manager and registry         | not started                                  | Milestone 9                                        |
-| Formatter, language server, debugger | not started                                  | Milestones 10–11                                   |
-| Native backend                       | not started                                  | Milestone 12                                       |
+| Component                            | State                                                             | Evidence                                                    |
+| ------------------------------------ | ----------------------------------------------------------------- | ----------------------------------------------------------- |
+| Language specification v0.1          | **implemented**                                                   | `specification/`, audited for internal consistency          |
+| Conformance suite                    | **implemented** (lexical, syntax and module categories checkable) | `conformance/`, 66 programs                                 |
+| Lexer                                | **implemented**                                                   | `compiler/lexer`, 137 tests                                 |
+| Token dumper (`vsc-lex`)             | **implemented**                                                   | `compiler/lexer/src/dump.ts`                                |
+| Parser and AST                       | **implemented**                                                   | `compiler/ast`, `compiler/parser`, 161 tests                |
+| Symbols, module graph, name resolver | **implemented**                                                   | `compiler/symbols`, `compiler/modules`, `compiler/resolver` |
+| Type checker                         | not started                                                       | Milestone 4                                                 |
+| Bytecode compiler and VM             | not started                                                       | Milestones 5–7                                              |
+| `vsc` CLI and standard library       | not started                                                       | Milestone 8                                                 |
+| Package manager and registry         | not started                                                       | Milestone 9                                                 |
+| Formatter, language server, debugger | not started                                                       | Milestones 10–11                                            |
+| Native backend                       | not started                                                       | Milestone 12                                                |
 
 `phase-1/IMPLEMENTATION_PLAN.md` lists every milestone with its acceptance criteria.
 

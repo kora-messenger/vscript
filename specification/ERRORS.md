@@ -103,6 +103,8 @@ Rules:
 | `VSC4003` | module specifier does not resolve                     |
 | `VSC4004` | duplicate import alias                                |
 | `VSC4005` | malformed module specifier                            |
+| `VSC4006` | the imported module has no declaration with that name |
+| `VSC4007` | a module alias used as a value or a type              |
 
 ## 6. Runtime diagnostics (`VSC5xxx`)
 

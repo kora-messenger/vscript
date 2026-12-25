@@ -16,3 +16,4 @@ new record that supersedes the old one; the old file stays.
 | [0009](0009-concurrency-direction.md)          | Structured concurrency by message passing, not in 0.1 |
 | [0010](0010-reserve-future-keywords.md)        | Reserve future keywords now                           |
 | [0011](0011-separate-repository.md)            | VScript lives in its own repository                   |
+| [0012](0012-semantic-analysis-layering.md)     | Symbols, modules and resolver as separate packages    |

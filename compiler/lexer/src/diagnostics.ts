@@ -75,6 +75,8 @@ export const DiagnosticCode = {
   UnresolvedModule: 'VSC4003',
   DuplicateImportAlias: 'VSC4004',
   MalformedModuleSpecifier: 'VSC4005',
+  MissingExport: 'VSC4006',
+  ModuleUsedAsValue: 'VSC4007',
 
   // Runtime (VSC5xxx)
   IntegerOverflow: 'VSC5001',
