@@ -9,7 +9,9 @@
       "@vscript/symbols": ["./compiler/symbols/src/index.ts"],
       "@vscript/modules": ["./compiler/modules/src/index.ts"],
       "@vscript/resolver": ["./compiler/resolver/src/index.ts"],
-      "@vscript/checker": ["./compiler/checker/src/index.ts"]
+      "@vscript/checker": ["./compiler/checker/src/index.ts"],
+      "@vscript/ir": ["./compiler/ir/src/index.ts"],
+      "@vscript/bytecode": ["./compiler/bytecode/src/index.ts"]
     }
   },
   "include": ["compiler/**/*.ts", "vitest.config.ts"]

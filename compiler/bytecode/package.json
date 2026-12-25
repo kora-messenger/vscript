@@ -1,0 +1,25 @@
+{
+  "name": "@vscript/bytecode",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VScript bytecode: instruction set, compiler from IR and a validator",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@vscript/ir": "0.1.0",
+    "@vscript/lexer": "0.1.0"
+  }
+}

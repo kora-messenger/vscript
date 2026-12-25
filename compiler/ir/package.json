@@ -1,0 +1,27 @@
+{
+  "name": "@vscript/ir",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VScript typed intermediate representation: lowered, span-preserving nodes",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@vscript/ast": "0.1.0",
+    "@vscript/checker": "0.1.0",
+    "@vscript/lexer": "0.1.0",
+    "@vscript/symbols": "0.1.0"
+  }
+}

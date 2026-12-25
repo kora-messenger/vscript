@@ -1155,7 +1155,11 @@ class ModuleChecker {
     if (symbol === undefined) return ERROR;
     this.used.add(symbol.id);
 
-    if (symbol.kind === SymbolKind.Self) return this.selfType ?? ERROR;
+    if (symbol.kind === SymbolKind.Self) {
+      const selfType = this.selfType ?? ERROR;
+      this.types.set(expression, selfType);
+      return selfType;
+    }
 
     const narrowed = this.narrowings.get(symbol.id);
     if (narrowed !== undefined) return narrowed;
