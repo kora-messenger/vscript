@@ -110,16 +110,16 @@ Modified: `compiler/parser/src/parser.ts` (qualified names), `specification/SYNT
 
 ## 8. Quality gates
 
-| Gate                              | Result                                |
-| --------------------------------- | ------------------------------------- |
-| TypeScript type checking          | pass                                  |
-| ESLint                            | pass                                  |
-| Prettier format check             | pass                                  |
-| Production build (six packages)   | pass                                  |
-| Full test suite                   | 391/391                               |
-| `npm run verify`                  | exit 0                                |
-| Clean install (`npm ci`, no dist) | exit 0, 391 tests                     |
-| GitHub Actions, Node 20 and 22    | see the push that follows this report |
+| Gate                              | Result                          |
+| --------------------------------- | ------------------------------- |
+| TypeScript type checking          | pass                            |
+| ESLint                            | pass                            |
+| Prettier format check             | pass                            |
+| Production build (six packages)   | pass                            |
+| Full test suite                   | 391/391                         |
+| `npm run verify`                  | exit 0                          |
+| Clean install (`npm ci`, no dist) | exit 0, 391 tests               |
+| GitHub Actions, Node 20 and 22    | green at `45cb66e` on both jobs |
 
 ## 9. Known limitations
 
@@ -139,6 +139,8 @@ Modified: `compiler/parser/src/parser.ts` (qualified names), `specification/SYNT
 ## 10. Commit SHAs
 
 ```
+  45cb66e fix(test): alias every workspace package to its source
+  4d0d203 docs: record the milestone 3 commit list
   b40ccf9 docs: VSC4006/VSC4007, ADR 0012, status and the milestone 3 report
   0e98516 test(resolver): semantic suites and strict module conformance
   a5c1733 feat(resolver): name resolution across scopes and modules
@@ -146,6 +148,7 @@ Modified: `compiler/parser/src/parser.ts` (qualified names), `specification/SYNT
   7d289e9 feat(symbols): symbol table with lexical scopes
   825d20d feat(parser): qualified type names for cross-module types
   df18e76 chore(build): resolve workspace packages from source in tests
+  dd86cca docs: fill in the milestone 2 commit list
 ```
 
 ## 11. Next milestone
