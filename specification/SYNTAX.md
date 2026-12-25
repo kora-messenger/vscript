@@ -66,9 +66,12 @@ trailing comma is permitted.
 ### 2.3 Types
 
 ```
-type         := typeName [ typeArgs ] [ '?' ]
+type         := typeName [ typeArgs ] { '?' }
 typeName     := 'Int' | 'Float' | 'Bool' | 'String' | 'Unit' | 'List' | 'Map' | IDENT
 typeArgs     := '<' type { ',' type } [ ',' ] '>'
+
+A type may carry more than one `?` syntactically so that `Int??` is a type error (`VSC3009`)
+rather than a syntax error; the checker is the stage that gives it meaning.
 ```
 
 `fn(T1, T2) -> R` as a type annotation is written `fnType`:

@@ -15,6 +15,8 @@ fn main() {
   let h = 0..10
   let i = 0..=10
   let j = 1.5 + 2.5
-  println(String(a + b + c + d + e + f + g))
+  println(String(a + b + c + g))
+  // d, e and f are Bool: VScript does not add a Bool to a number, so they print separately.
+  println(String(d) + String(e) + String(f))
   println(String(h) + String(i) + String(j))
 }

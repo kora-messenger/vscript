@@ -1062,7 +1062,9 @@ class Parser {
       span: this.spanFrom(qualifiedSpan, this.previousSpan()),
     };
 
-    if (this.check(TokenKind.Question)) {
+    // Repeated '?' is accepted here so that `Int??` is a type error (VSC3009) rather than a
+    // syntax error; only the checker knows that a nullable nullable has no meaning.
+    while (this.check(TokenKind.Question)) {
       const question = this.peek();
       this.advance();
       type = {

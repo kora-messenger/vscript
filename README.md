@@ -22,7 +22,7 @@ otherwise.
 | Token dumper (`vsc-lex`)             | **implemented**                                                   | `compiler/lexer/src/dump.ts`                                |
 | Parser and AST                       | **implemented**                                                   | `compiler/ast`, `compiler/parser`, 161 tests                |
 | Symbols, module graph, name resolver | **implemented**                                                   | `compiler/symbols`, `compiler/modules`, `compiler/resolver` |
-| Type checker                         | not started                                                       | Milestone 4                                                 |
+| Type checker                         | **implemented**                                                   | `compiler/checker`, 167 tests                               |
 | Bytecode compiler and VM             | not started                                                       | Milestones 5–7                                              |
 | `vsc` CLI and standard library       | not started                                                       | Milestone 8                                                 |
 | Package manager and registry         | not started                                                       | Milestone 9                                                 |

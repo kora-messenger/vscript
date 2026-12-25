@@ -1,0 +1,28 @@
+{
+  "name": "@vscript/checker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VScript static type checker: inference, validation and type diagnostics",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@vscript/ast": "0.1.0",
+    "@vscript/lexer": "0.1.0",
+    "@vscript/modules": "0.1.0",
+    "@vscript/resolver": "0.1.0",
+    "@vscript/symbols": "0.1.0"
+  }
+}

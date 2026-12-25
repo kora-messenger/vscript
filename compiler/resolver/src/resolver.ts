@@ -56,6 +56,8 @@ export interface Reference {
 export interface ModuleAnalysis {
   readonly module: Module;
   readonly scope: Scope;
+  /** Declaration node to the symbol it introduces (functions, structs, enums, consts, bindings). */
+  readonly declarations: ReadonlyMap<object, Symbol>;
   readonly references: readonly Reference[];
   readonly diagnostics: readonly Diagnostic[];
 }
@@ -68,6 +70,8 @@ export interface AnalysisResult {
   readonly symbols: SymbolTable;
   /** Every resolved AST node mapped to the symbol it denotes. */
   readonly bindings: ReadonlyMap<object, Symbol>;
+  /** Every declaration node in the project, mapped to its symbol. */
+  readonly declarations: ReadonlyMap<object, Symbol>;
 }
 
 export interface ResolverOptions {
@@ -158,6 +162,7 @@ class ModuleResolver {
     return {
       module: this.module,
       scope: this.moduleScope,
+      declarations: this.declared,
       references: this.references,
       diagnostics: this.diagnostics,
     };
@@ -556,7 +561,7 @@ class ModuleResolver {
       const member = enumScope?.get(expression.property);
       if (member === undefined) {
         this.error(
-          DiagnosticCode.UndeclaredName,
+          DiagnosticCode.UnknownMember,
           `enum '${name}' has no member '${expression.property}'`,
           expression.propertySpan,
         );
@@ -794,6 +799,7 @@ export function analyze(
   const bindings = new Map<object, Symbol>();
   const analyses: ModuleAnalysis[] = [];
   const diagnostics: Diagnostic[] = [];
+  const declarations = new Map<object, Symbol>();
 
   for (const id of graph.order) {
     const module = graph.modules.get(id);
@@ -802,6 +808,7 @@ export function analyze(
     const analysis = resolver.run();
     moduleScopes.set(id, analysis.scope);
     analyses.push(analysis);
+    for (const [node, symbol] of analysis.declarations) declarations.set(node, symbol);
     const merged = [...(graph.diagnosticsByModule.get(id) ?? []), ...analysis.diagnostics];
     merged.sort((left, right) => left.span.start.offset - right.span.start.offset);
     diagnostics.push(...merged);
@@ -814,6 +821,7 @@ export function analyze(
     hasErrors: diagnostics.some((diagnostic) => diagnostic.severity === 'error'),
     symbols,
     bindings,
+    declarations,
   };
 }
 

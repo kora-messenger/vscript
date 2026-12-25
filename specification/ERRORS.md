@@ -90,6 +90,10 @@ Rules:
 | `VSC3026` | `%` applied to `Float`                                                |
 | `VSC3027` | ordering comparison of unordered types                                |
 | `VSC3028` | read of a possibly uninitialized `var`                                |
+| `VSC3029` | member does not exist on this type                                    |
+| `VSC3030` | type cannot be indexed                                                |
+| `VSC3031` | value is not callable                                                 |
+| `VSC3032` | operator is not defined for these operand types                       |
 | `VSC3101` | warning: shadowing a prelude type name                                |
 | `VSC3102` | warning: unused binding                                               |
 | `VSC3103` | warning: unused import                                                |

@@ -17,6 +17,7 @@ export default defineConfig({
       '@vscript/symbols': resolveSource('./compiler/symbols/src/index.ts'),
       '@vscript/modules': resolveSource('./compiler/modules/src/index.ts'),
       '@vscript/resolver': resolveSource('./compiler/resolver/src/index.ts'),
+      '@vscript/checker': resolveSource('./compiler/checker/src/index.ts'),
     },
   },
   test: {
