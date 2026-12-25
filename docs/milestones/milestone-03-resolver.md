@@ -139,7 +139,13 @@ Modified: `compiler/parser/src/parser.ts` (qualified names), `specification/SYNT
 ## 10. Commit SHAs
 
 ```
-  see the push that follows this report
+  b40ccf9 docs: VSC4006/VSC4007, ADR 0012, status and the milestone 3 report
+  0e98516 test(resolver): semantic suites and strict module conformance
+  a5c1733 feat(resolver): name resolution across scopes and modules
+  a65d772 feat(modules): module graph with specifier resolution and cycle detection
+  7d289e9 feat(symbols): symbol table with lexical scopes
+  825d20d feat(parser): qualified type names for cross-module types
+  df18e76 chore(build): resolve workspace packages from source in tests
 ```
 
 ## 11. Next milestone
