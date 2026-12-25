@@ -63,20 +63,21 @@ checker 167.
 
 ## 6. Quality gates
 
-| Gate                              | Result |
-| --------------------------------- | ------ |
-| TypeScript type checking          | clean  |
-| ESLint                            | clean  |
-| Prettier format check             | clean  |
-| Production build (7 packages)     | clean  |
-| `npm run verify`                  | exit 0 |
-| Clean install (`npm ci`, no dist) | exit 0 |
-| GitHub Actions, Node 20 and 22    | green  |
+| Gate                              | Result                          |
+| --------------------------------- | ------------------------------- |
+| TypeScript type checking          | clean                           |
+| ESLint                            | clean                           |
+| Prettier format check             | clean                           |
+| Production build (7 packages)     | clean                           |
+| `npm run verify`                  | exit 0                          |
+| Clean install (`npm ci`, no dist) | exit 0                          |
+| GitHub Actions, Node 20 and 22    | green at `8ba081c` on both jobs |
 
 ## 7. Commit SHAs
 
 ```
-  see the push that follows this report
+  8ba081c feat(checker): standard library contracts and the static type checker
+  277d28f docs: final milestone 3 commit list and CI result
 ```
 
 ## 8. Known limitations
