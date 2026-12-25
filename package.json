@@ -12,7 +12,7 @@
     "compiler/*"
   ],
   "scripts": {
-    "build": "npm run build -w @vscript/lexer && npm run build -w @vscript/ast && npm run build -w @vscript/parser",
+    "build": "npm run build -w @vscript/lexer && npm run build -w @vscript/ast && npm run build -w @vscript/parser && npm run build -w @vscript/symbols && npm run build -w @vscript/modules && npm run build -w @vscript/resolver",
     "clean": "rm -rf compiler/*/dist *.tsbuildinfo compiler/*/*.tsbuildinfo",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",
@@ -22,7 +22,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lex": "node compiler/lexer/dist/dump.js",
-    "verify": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run build",
+    "verify": "npm run typecheck && npm run lint && npm run format:check && npm run build && npm run test",
     "parse": "node compiler/parser/dist/cli.js"
   },
   "devDependencies": {
