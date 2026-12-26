@@ -59,3 +59,27 @@ operand, or a jump that is not an instruction boundary (`VSC5011`); a constant, 
 enum reference that does not exist; a local slot outside `localCount`; an operand stack that can
 underflow, merge at inconsistent depths, or exceed `maxStack`; and a function whose last instruction
 can fall off the end.
+
+## 5. Execution semantics
+
+These are normative for the virtual machine (ADR 0017).
+
+- **Integers are 64-bit.** `Add`, `Sub`, `Mul`, `Div`, `Mod` and `Neg` report `VSC5001` when the
+  result leaves the signed 64-bit range. Division or remainder by zero reports `VSC5002`.
+- **Floats are IEEE doubles.** Division by zero reports `VSC5002`. An integral Float prints with a
+  decimal point so its text never reads back as an Int.
+- **Equality is structural.** `Eq` and `Ne` compare lists, maps and structs by content, enums by
+  identity, and `nil` only to `nil`. An Int never equals a Float.
+- **Indexing.** A list index outside the list reports `VSC5003`. A missing map key yields `nil`,
+  which is why `Map.get` and `map[k]` have type `V?`.
+- **Iteration.** `IterInit` accepts a `List`, a `Map` (yielding `MapEntry` values) or a range. A
+  collection that is mutated while being iterated reports `VSC5005`.
+- **Throws are catchable, faults are not.** `Throw` carries a VScript value to the nearest
+  `TryBegin` handler in the current frame, unwinding to the caller if there is none. A runtime
+  fault ends execution and is never delivered to a handler.
+- **Limits.** Instruction count and call depth report `VSC5006`; allocation count reports
+  `VSC5009`. The host may lower them.
+- **Entry point.** Execution starts at the module's `entry` function, or at a function named `main`
+  in the entry module. A module without one reports `VSC6002` and nothing runs.
+- **Uncaught errors.** A program that ends on an uncaught `throw` reports status `threw` with the
+  error value; a fault reports status `faulted` with a code, a message and a source location.

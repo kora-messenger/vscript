@@ -130,7 +130,14 @@ are not catchable by `try` (`LANGUAGE.md` §11.3).
 | `VSC5011` | invalid bytecode module                                     |
 | `VSC5012` | `nil` dereference                                           |
 
-## 7. Internal errors (`VSC9xxx`)
+## 7. Compilation and execution setup (`VSC6xxx`)
+
+| Code      | Condition                            |
+| --------- | ------------------------------------ |
+| `VSC6001` | construct the compiler cannot lower  |
+| `VSC6002` | the module has no entry point to run |
+
+## 8. Internal errors (`VSC9xxx`)
 
 `VSC9001` is an internal compiler error: the compiler failed an invariant it believes is
 unreachable. It MUST print the source location and the invariant, and MUST exit with status 3. A
