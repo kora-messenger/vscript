@@ -13,6 +13,7 @@
       "@vscript/ir": ["./compiler/ir/src/index.ts"],
       "@vscript/bytecode": ["./compiler/bytecode/src/index.ts"],
       "@vscript/vm": ["./compiler/vm/src/index.ts"],
+      "@vscript/formatter": ["./compiler/formatter/src/index.ts"],
       "@vscript/cli": ["./compiler/cli/src/index.ts"]
     }
   },
