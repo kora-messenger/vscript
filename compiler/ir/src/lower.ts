@@ -101,6 +101,15 @@ class ProgramLowering {
     for (const [moduleIndex, analysis] of analyses.entries()) {
       this.indexDeclarations(moduleIndex, analysis.module.program, analysis.module.id);
     }
+    // Pass 1b: fold every module's constants, so a module that reads `alias.NAME` sees the value
+    // even when it is lowered before the module that declares it.
+    for (const [, analysis] of analyses.entries()) {
+      for (const declaration of analysis.module.program.declarations) {
+        if (declaration.kind !== 'ConstantDeclaration') continue;
+        const constant = this.lowerConstant(declaration);
+        if (constant.symbolId >= 0) this.constantValues.set(constant.symbolId, constant.value);
+      }
+    }
     // Pass 2: lower bodies, module by module in dependency order.
     for (const [moduleIndex, analysis] of analyses.entries()) {
       this.modules.push(this.lowerModule(moduleIndex, analysis));
@@ -849,7 +858,17 @@ class FunctionLowering {
   }
 
   private lowerMember(expression: MemberExpression, type: Type): IrExpression {
-    const objectType = this.owner.typeOf(expression.object, expression.object.span);
+    // A constant reached through a module alias is already folded, so it lowers to its value.
+    const boundConstant = this.owner.checked.analysis.bindings.get(expression);
+    if (boundConstant !== undefined && boundConstant.kind === SymbolKind.Constant) {
+      const folded = this.owner.constantValue(boundConstant.id);
+      if (folded !== undefined)
+        return { kind: 'Constant', value: folded, type, span: expression.span };
+    }
+    // An import alias is not a value, so it has no recorded type; the member decides.
+    const objectType = this.owner.checked.types.get(expression.object) ?? {
+      kind: 'Error' as const,
+    };
     if (
       objectType.kind === 'MapEntry' &&
       (expression.property === 'key' || expression.property === 'value')
