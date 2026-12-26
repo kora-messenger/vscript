@@ -22,4 +22,4 @@ export {
 export type { Token, TokenValue } from './tokens.js';
 
 export { tokenize } from './lexer.js';
-export type { LexOptions, LexResult } from './lexer.js';
+export type { CommentRecord, LexOptions, LexResult } from './lexer.js';

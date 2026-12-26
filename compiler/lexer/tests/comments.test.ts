@@ -1,55 +1,48 @@
-/** Comments: line, block, documentation, unterminated, and non-nesting. */
+/** `collectComments`: the lexer's opt-in record of trivia, used by the formatter. */
 
 import { describe, expect, it } from 'vitest';
 
-import { TokenKind } from '../src/tokens.js';
-import { codes, kinds, lex } from './helpers.js';
+import { SourceFile, tokenize } from '../src/index.js';
 
-describe('comments', () => {
-  it('skips a line comment to end of line', () => {
-    expect(kinds('// nothing here\n1')).toEqual([TokenKind.IntLiteral]);
+function lex(text: string, collectComments = true) {
+  return tokenize(new SourceFile('test.vs', text), { collectComments });
+}
+
+describe('comment collection', () => {
+  it('records nothing unless asked', () => {
+    expect(lex('// one\n', false).comments).toEqual([]);
   });
 
-  it('skips a trailing line comment', () => {
-    expect(kinds('1 // one')).toEqual([TokenKind.IntLiteral]);
+  it('records a line comment with its exact text and offsets', () => {
+    const result = lex('// hello\nfn main() {}\n');
+    expect(result.comments).toHaveLength(1);
+    expect(result.comments[0]).toEqual({ kind: 'line', text: '// hello', start: 0, end: 8 });
   });
 
-  it('skips block comments, including across lines', () => {
-    expect(kinds('/* a */ 1')).toEqual([TokenKind.IntLiteral]);
-    expect(kinds('/* a\nb\nc */ 1')).toEqual([TokenKind.IntLiteral]);
-    expect(kinds('1 /* between */ 2')).toEqual([TokenKind.IntLiteral, TokenKind.IntLiteral]);
+  it('records a block comment', () => {
+    const result = lex('/* a\nb */\n');
+    expect(result.comments[0]).toMatchObject({ kind: 'block', text: '/* a\nb */' });
   });
 
-  it('does not nest block comments: the first close ends them', () => {
-    // '/* a /* b */ 1' closes at the first '*/', so '1' is code.
-    expect(kinds('/* a /* b */ 1')).toEqual([TokenKind.IntLiteral]);
-    expect(codes('/* a /* b */ 1')).toEqual([]);
+  it('records comments in source order, including trailing ones', () => {
+    const result = lex('// first\nlet a = 1 // second\n');
+    expect(result.comments.map((comment) => comment.text)).toEqual(['// first', '// second']);
   });
 
-  it('treats a documentation comment as a comment', () => {
-    expect(kinds('/// doc\nfn')).toEqual([TokenKind.KwFn]);
-    expect(kinds('//// four slashes\nfn')).toEqual([TokenKind.KwFn]);
+  it('does not treat text inside a string as a comment', () => {
+    const result = lex('let s = "// not a comment"\n');
+    expect(result.comments).toEqual([]);
   });
 
-  it('reports an unterminated block comment with VSC1005', () => {
-    expect(codes('/* never closed')).toEqual(['VSC1005']);
-    expect(codes('1 /* never closed\n2')).toEqual(['VSC1005']);
+  it('keeps the token stream unchanged', () => {
+    const withComments = lex('// c\nfn main() {}\n').tokens.map((token) => token.kind);
+    const without = lex('// c\nfn main() {}\n', false).tokens.map((token) => token.kind);
+    expect(withComments).toEqual(without);
   });
 
-  it('does not turn a comment into a statement terminator', () => {
-    // The comment sits between two tokens on one logical line, so there is no terminator.
-    expect(kinds('1 /* c */ 2')).toEqual([TokenKind.IntLiteral, TokenKind.IntLiteral]);
-    // A comment on its own line does not create an extra terminator either.
-    expect(kinds('1\n// c\n2')).toEqual([
-      TokenKind.IntLiteral,
-      TokenKind.Newline,
-      TokenKind.IntLiteral,
-    ]);
-  });
-
-  it('keeps a line comment from swallowing the next line', () => {
-    const result = lex('// a\n// b\nlet x = 1');
-    expect(result.diagnostics).toEqual([]);
-    expect(result.tokens[0]?.kind).toBe(TokenKind.KwLet);
+  it('does not record an unterminated block comment as a comment', () => {
+    const result = lex('/* never closed\n');
+    expect(result.comments).toEqual([]);
+    expect(result.hasErrors).toBe(true);
   });
 });

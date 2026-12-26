@@ -28,6 +28,18 @@ import {
 export interface LexOptions {
   /** Stop recording diagnostics after this many. Lexing always continues to end of file. */
   readonly maxDiagnostics?: number;
+  /** Record comments in `LexResult.comments` instead of only skipping them. */
+  readonly collectComments?: boolean;
+}
+
+/** A comment as it appeared in the source, kept for tools that must reproduce it (the formatter). */
+export interface CommentRecord {
+  readonly kind: 'line' | 'block';
+  /** The exact source text, including the comment markers. */
+  readonly text: string;
+  /** Offsets into the source text: `start` at the first '/', `end` just past the last character. */
+  readonly start: number;
+  readonly end: number;
 }
 
 /** The result of lexing one file. */
@@ -36,6 +48,8 @@ export interface LexResult {
   readonly tokens: readonly Token[];
   readonly diagnostics: readonly Diagnostic[];
   readonly hasErrors: boolean;
+  /** Comments in source order. Empty unless `collectComments` was requested. */
+  readonly comments: readonly CommentRecord[];
 }
 
 const DEFAULT_MAX_DIAGNOSTICS = 100;
@@ -110,6 +124,8 @@ class Lexer {
   private index = 0;
   private readonly tokens: Token[] = [];
   private readonly diagnostics: Diagnostic[] = [];
+  private readonly comments: CommentRecord[] = [];
+  private readonly collectComments: boolean;
 
   /** Depth of unclosed '(' and '['. Inside them, line breaks do not terminate a statement. */
   private bracketDepth = 0;
@@ -125,6 +141,7 @@ class Lexer {
     this.source = source;
     this.text = source.text;
     this.maxDiagnostics = options.maxDiagnostics ?? DEFAULT_MAX_DIAGNOSTICS;
+    this.collectComments = options.collectComments ?? false;
   }
 
   public run(): void {
@@ -162,6 +179,7 @@ class Lexer {
       tokens: this.tokens,
       diagnostics,
       hasErrors: diagnostics.some((diagnostic) => diagnostic.severity === 'error'),
+      comments: [...this.comments],
     };
   }
 
@@ -201,10 +219,19 @@ class Lexer {
   }
 
   private skipLineComment(): void {
+    const start = this.index;
     this.index += 2;
     while (!this.atEnd() && !isLineTerminator(this.peek())) {
       this.index += 1;
     }
+    this.recordComment('line', start, this.index);
+  }
+
+  private recordComment(kind: 'line' | 'block', start: number, end: number): void {
+    if (!this.collectComments) {
+      return;
+    }
+    this.comments.push({ kind, text: this.text.slice(start, end), start, end });
   }
 
   private skipBlockComment(): void {
@@ -222,6 +249,7 @@ class Lexer {
       }
       if (this.peek() === '*' && this.peek(1) === '/') {
         this.index += 2;
+        this.recordComment('block', start, this.index);
         return;
       }
       this.index += 1;
