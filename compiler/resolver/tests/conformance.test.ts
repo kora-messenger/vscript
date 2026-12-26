@@ -11,7 +11,11 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { createDiskFileSystem } from '@vscript/modules';
+import {
+  createCompositeFileSystem,
+  createDiskFileSystem,
+  createStandardLibraryFileSystem,
+} from '@vscript/modules';
 import { analyze } from '../src/index.js';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -75,7 +79,12 @@ describe('conformance/valid', () => {
   for (const file of files) {
     it(`${file.slice(ROOT.length)} resolves with no errors`, () => {
       const directory = join(file, '..');
-      const result = analyze(file.slice(directory.length + 1), createDiskFileSystem(directory));
+      // A file's imports resolve relative to that file, including `std/...`.
+      const fs = createCompositeFileSystem(
+        createDiskFileSystem(directory),
+        createStandardLibraryFileSystem(),
+      );
+      const result = analyze(file.slice(directory.length + 1), fs);
       const errors = result.diagnostics.filter((diagnostic) => diagnostic.severity === 'error');
       expect(errors.map((diagnostic) => `${diagnostic.code}: ${diagnostic.message}`)).toEqual([]);
     });
@@ -88,7 +97,12 @@ describe('examples', () => {
   for (const file of files) {
     it(`${file.slice(ROOT.length)} resolves with no errors`, () => {
       const directory = join(file, '..');
-      const result = analyze(file.slice(directory.length + 1), createDiskFileSystem(directory));
+      // A file's imports resolve relative to that file, including `std/...`.
+      const fs = createCompositeFileSystem(
+        createDiskFileSystem(directory),
+        createStandardLibraryFileSystem(),
+      );
+      const result = analyze(file.slice(directory.length + 1), fs);
       const errors = result.diagnostics.filter((diagnostic) => diagnostic.severity === 'error');
       expect(errors.map((diagnostic) => `${diagnostic.code}: ${diagnostic.message}`)).toEqual([]);
     });

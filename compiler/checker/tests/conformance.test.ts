@@ -14,7 +14,11 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { check } from '@vscript/checker';
-import { createDiskFileSystem } from '@vscript/modules';
+import {
+  createCompositeFileSystem,
+  createDiskFileSystem,
+  createStandardLibraryFileSystem,
+} from '@vscript/modules';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const CONFORMANCE = join(ROOT, 'conformance');
@@ -36,7 +40,12 @@ function expectedCodes(text: string): string[] {
 function checkFile(path: string): { codes: string[]; warnings: string[] } {
   const directory = path.slice(0, path.lastIndexOf('/'));
   const name = path.slice(path.lastIndexOf('/') + 1);
-  const result = check(name, createDiskFileSystem(directory), { warnUnusedBindings: false });
+  // `std/...` resolves to the shipped standard library, as it does for the CLI.
+  const fs = createCompositeFileSystem(
+    createDiskFileSystem(directory),
+    createStandardLibraryFileSystem(),
+  );
+  const result = check(name, fs, { warnUnusedBindings: false });
   return {
     codes: result.diagnostics
       .filter((diagnostic) => diagnostic.severity === 'error')
