@@ -1474,7 +1474,11 @@ class ModuleChecker {
         ? this.checkMember(callee, true)
         : this.checkExpression(callee);
 
-    if (callee.kind === 'MemberExpression') this.requireMutableMethodReceiver(callee);
+    if (callee.kind === 'MemberExpression') {
+      // Record the member's own type: later stages read it for the callee of a call.
+      this.types.set(callee, calleeType);
+      this.requireMutableMethodReceiver(callee);
+    }
 
     if (calleeType.kind === 'Error') {
       for (const argument of expression.arguments) this.checkExpression(argument.value);

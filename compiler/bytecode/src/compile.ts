@@ -285,14 +285,6 @@ class FunctionCompiler {
     });
   }
 
-  private emitAt(
-    op: Op,
-    span: { readonly line: number; readonly column: number; readonly offset: number },
-  ): number {
-    this.recordSource(span);
-    return this.emit(op);
-  }
-
   private newLabel(): string {
     this.labelCounter += 1;
     return `L${this.labelCounter}`;
@@ -331,8 +323,9 @@ class FunctionCompiler {
     switch (statement.kind) {
       case 'Let':
         if (statement.initializer !== undefined) {
-          this.emitExpression(statement.initializer);
+          // Record the position first so every instruction of the initializer maps to this line.
           this.recordSource(statement.span.start);
+          this.emitExpression(statement.initializer);
           this.emit(Op.StoreLocal, [statement.slot]);
         }
         return;
@@ -340,8 +333,9 @@ class FunctionCompiler {
         this.emitAssign(statement);
         return;
       case 'Emit':
+        this.recordSource(statement.span.start);
         this.emitExpression(statement.expression);
-        this.emitAt(Op.Pop, statement.span.start);
+        this.emit(Op.Pop);
         return;
       case 'Block':
         this.emitBlock({ statements: statement.statements, span: statement.span });
@@ -392,16 +386,18 @@ class FunctionCompiler {
         return;
       }
       case 'Return':
+        this.recordSource(statement.span.start);
         if (statement.value === undefined) {
-          this.emitAt(Op.ReturnUnit, statement.span.start);
+          this.emit(Op.ReturnUnit);
         } else {
           this.emitExpression(statement.value);
-          this.emitAt(Op.Return, statement.span.start);
+          this.emit(Op.Return);
         }
         return;
       case 'Throw':
+        this.recordSource(statement.span.start);
         this.emitExpression(statement.value);
-        this.emitAt(Op.Throw, statement.span.start);
+        this.emit(Op.Throw);
         return;
       case 'Try': {
         const catchLabel = this.newLabel();

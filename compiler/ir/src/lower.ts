@@ -850,6 +850,19 @@ class FunctionLowering {
 
   private lowerMember(expression: MemberExpression, type: Type): IrExpression {
     const objectType = this.owner.typeOf(expression.object, expression.object.span);
+    if (
+      objectType.kind === 'MapEntry' &&
+      (expression.property === 'key' || expression.property === 'value')
+    ) {
+      return {
+        kind: 'Member',
+        object: this.lowerExpression(expression.object),
+        fieldIndex: expression.property === 'key' ? 0 : 1,
+        fieldName: expression.property,
+        type,
+        span: expression.span,
+      };
+    }
     if (objectType.kind === 'Struct') {
       const info = this.owner.checked.structs.get(objectType.symbolId);
       const fieldNames = info === undefined ? [] : [...info.fields.keys()];
@@ -927,7 +940,27 @@ class FunctionLowering {
       };
     }
     if (callee.kind === 'MemberExpression') {
-      const objectType = this.owner.typeOf(callee.object, callee.object.span);
+      // A name reached through a module alias is bound to the declaration it names, so it is a
+      // direct call and its receiver is not a value that needs a type.
+      const imported = this.owner.checked.analysis.bindings.get(callee);
+      if (imported !== undefined && imported.kind === SymbolKind.Function) {
+        return {
+          kind: 'Call',
+          callee: {
+            kind: 'FunctionRef',
+            symbolId: imported.id,
+            name: imported.name,
+            type,
+            span: callee.span,
+          },
+          calleeSymbolId: imported.id,
+          arguments: args,
+          type,
+          span: expression.span,
+        };
+      }
+
+      const objectType = this.owner.checked.types.get(callee.object) ?? { kind: 'Error' };
       if (objectType.kind === 'Struct') {
         const methodId = this.owner.methodSymbols.get(`${objectType.symbolId}:${callee.property}`);
         if (methodId !== undefined) {
