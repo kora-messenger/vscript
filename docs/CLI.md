@@ -25,6 +25,8 @@ Options:
 
 - `--out <path>`: where `build` writes its artifact. Default `build/<name>.vsb` beside the entry.
 - `--max-steps <count>`: instruction limit for `run`. Default 5,000,000.
+- `--write`: `fmt` rewrites the files it formats.
+- `--check`: `fmt` reports files that are not formatted and exits `1`; nothing is written.
 
 ## Targets
 
@@ -65,6 +67,20 @@ stderr, so `vsc run app.vs > out.txt` keeps program output and diagnostics apart
 Runtime failures print `line:column: runtime error[code]: message`. The location is a line and column
 within the program; it does not name the module, because a source-map entry carries no module id yet.
 
+## Formatting
+
+```bash
+vsc fmt src/main.vs              # print the formatted source to stdout
+vsc fmt src/main.vs --write      # rewrite it in place
+vsc fmt . --check                # is the project formatted? exit 1 if not
+```
+
+`fmt` parses with the compiler's parser and prints the tree back, following
+`specification/FORMAT.md`. It is idempotent, keeps every comment, copies literals verbatim and
+refuses source it cannot parse: such a file is reported and left untouched, and the command exits
+`2`. A directory target must be a project, and build output is skipped. `--write` and `--check`
+cannot be combined.
+
 ## A session
 
 ```bash
@@ -73,6 +89,7 @@ cd demo
 vsc check .        # demo/src/main.vs: no errors
 vsc run .          # Hello, world! / Hello, VScript!
 vsc build .        # Built demo/build/main.vsb, 2 module(s), 2 function(s)
+vsc fmt . --check  # 2 file(s) already formatted
 ```
 
 `examples/project` is a worked example: one entry point, one project module, and two

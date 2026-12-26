@@ -27,10 +27,11 @@ otherwise.
 | Typed IR                             | **implemented**                                                   | `compiler/ir`, 6 tests                                      |
 | Bytecode compiler and validator      | **implemented**                                                   | `compiler/bytecode`, 18 tests                               |
 | Virtual machine                      | **implemented**                                                   | `compiler/vm`, 74 tests                                     |
-| `vsc` CLI                            | **implemented**                                                   | `compiler/cli`, 40 tests, `docs/CLI.md`                     |
+| `vsc` CLI                            | **implemented**                                                   | `compiler/cli`, 60 tests, `docs/CLI.md`                     |
+| Code formatter                       | **implemented**                                                   | `compiler/formatter`, 115 tests, `FORMAT.md`, ADR 0019      |
 | Standard library modules             | **implemented** (`std/math`, `std/string`, `std/collections`)     | `stdlib/`, `STDLIB.md` §6                                   |
-| Package manager and registry         | not started                                                       | Milestone 8                                                 |
-| Formatter, language server, debugger | not started                                                       | Milestones 9–10                                             |
+| Language server and debugger         | not started                                                       | Milestone 9                                                 |
+| Package manager and registry         | not started                                                       | Milestone 10                                                |
 | Native backend                       | not started                                                       | Milestone 11                                                |
 
 `phase-1/IMPLEMENTATION_PLAN.md` lists every milestone with its acceptance criteria.
@@ -46,6 +47,8 @@ node compiler/cli/dist/bin.js run demo       # Hello, world!
 node compiler/cli/dist/bin.js check demo     # type-check without running
 node compiler/cli/dist/bin.js build demo     # bytecode in demo/build/main.vsb
 node compiler/cli/dist/bin.js run examples/project
+node compiler/cli/dist/bin.js fmt examples/project --check   # is it formatted?
+node compiler/cli/dist/bin.js fmt examples/project --write   # format it in place
 
 npm run verify        # type check, lint, format check, build, tests
 
@@ -59,7 +62,8 @@ node compiler/parser/dist/cli.js examples/hello.vs   # syntax tree
 syntax tree and reports syntax errors. Both print diagnostics in the format of
 `specification/ERRORS.md` and exit 1 when a file has errors.
 
-`vsc check` and `vsc build` never execute a program; only `vsc run` does.
+`vsc check` and `vsc build` never execute a program; only `vsc run` does. `vsc fmt` never compiles
+and never changes a program's meaning: it parses, prints, and refuses input it cannot parse.
 
 ## The language in one screen
 
@@ -158,6 +162,12 @@ diagnostic codes, so a parser that reports the right code plus noise fails.
 - Reference cycles leak; the runtime counts allocations but does not collect them (`LANGUAGE.md` §14).
 - The conformance suite has no category for the standard library; its functions are covered by the
   CLI and standard-library tests instead.
+- The formatter never breaks a line outside brackets, because a break there would end the statement
+  (`FORMAT.md` §3), so a long arithmetic expression stays long.
+- A comment inside a list literal or between a receiver and its `.` is attached to the next node, so
+  it can move a line.
+- `vsc fmt` has one style and one option (line width through the API). It does not fix syntax errors
+  and never edits a file it could not parse.
 
 ## Contributing
 
