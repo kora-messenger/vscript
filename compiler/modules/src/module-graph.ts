@@ -142,13 +142,19 @@ export function buildModuleGraph(
       return { ...baseBinding(moduleId, declaration), targetId: undefined };
     }
     if (declaration.specifier.startsWith('std/')) {
-      reportAt(
-        moduleId,
-        DiagnosticCode.UnresolvedModule,
-        `standard library module '${declaration.specifier}' is planned but not implemented in VScript 0.1`,
-        declaration.specifierSpan,
-      );
-      return { ...baseBinding(moduleId, declaration), targetId: undefined };
+      // Standard-library modules resolve through the file system's standard-library root, which is
+      // where MODULES.md §2 puts them in the resolution order.
+      const path = `${declaration.specifier}.vs`;
+      if (!fs.exists(path)) {
+        reportAt(
+          moduleId,
+          DiagnosticCode.UnresolvedModule,
+          `standard library module '${declaration.specifier}' does not exist`,
+          declaration.specifierSpan,
+        );
+        return { ...baseBinding(moduleId, declaration), targetId: undefined };
+      }
+      return { ...baseBinding(moduleId, declaration), targetId: idFor(path) };
     }
     const path = modulePathFor(modulePath, declaration.specifier);
     if (path === undefined || !fs.exists(path)) {

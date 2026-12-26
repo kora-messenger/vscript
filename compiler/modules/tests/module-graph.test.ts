@@ -2,7 +2,12 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { buildModuleGraph, createMemoryFileSystem, validateSpecifier } from '../src/index.js';
+import {
+  buildModuleGraph,
+  createCompositeFileSystem,
+  createMemoryFileSystem,
+  validateSpecifier,
+} from '../src/index.js';
 
 const main = (body: string): string => `fn main() {\n${body}}\n`;
 
@@ -68,13 +73,28 @@ describe('module graph', () => {
     expect(codes({ 'main.vs': 'import "nowhere" as nowhere\n' + main('') })).toEqual(['VSC4003']);
   });
 
-  it('reports a standard library module that is not implemented', () => {
+  it('resolves a standard library module through the standard-library root', () => {
     const graph = buildModuleGraph(
       'main.vs',
-      createMemoryFileSystem({ 'main.vs': 'import "std/math" as math\n' + main('') }),
+      createCompositeFileSystem(
+        createMemoryFileSystem({ 'main.vs': 'import "std/math" as math\n' + main('') }),
+        createMemoryFileSystem({ 'std/math.vs': 'export fn half(x: Int) -> Int { return x }\n' }),
+      ),
+    );
+    expect(graph.diagnostics).toEqual([]);
+    expect([...graph.modules.keys()].sort()).toEqual(['main', 'std/math']);
+  });
+
+  it('reports a standard library module that does not exist', () => {
+    const graph = buildModuleGraph(
+      'main.vs',
+      createCompositeFileSystem(
+        createMemoryFileSystem({ 'main.vs': 'import "std/quantum" as quantum\n' + main('') }),
+        createMemoryFileSystem({ 'std/math.vs': 'export fn half(x: Int) -> Int { return x }\n' }),
+      ),
     );
     expect(graph.diagnostics[0]?.code).toBe('VSC4003');
-    expect(graph.diagnostics[0]?.message).toContain('not implemented');
+    expect(graph.diagnostics[0]?.message).toContain('does not exist');
   });
 
   it('reports a malformed specifier', () => {
