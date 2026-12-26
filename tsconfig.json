@@ -12,7 +12,8 @@
       "@vscript/checker": ["./compiler/checker/src/index.ts"],
       "@vscript/ir": ["./compiler/ir/src/index.ts"],
       "@vscript/bytecode": ["./compiler/bytecode/src/index.ts"],
-      "@vscript/vm": ["./compiler/vm/src/index.ts"]
+      "@vscript/vm": ["./compiler/vm/src/index.ts"],
+      "@vscript/cli": ["./compiler/cli/src/index.ts"]
     }
   },
   "include": ["compiler/**/*.ts", "vitest.config.ts"]

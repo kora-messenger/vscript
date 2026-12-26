@@ -1,0 +1,32 @@
+{
+  "name": "@vscript/cli",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The vsc command line: create, check, build and run VScript projects",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "vsc": "./dist/bin.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@vscript/bytecode": "0.1.0",
+    "@vscript/checker": "0.1.0",
+    "@vscript/ir": "0.1.0",
+    "@vscript/lexer": "0.1.0",
+    "@vscript/modules": "0.1.0",
+    "@vscript/vm": "0.1.0"
+  }
+}

@@ -21,6 +21,7 @@ export default defineConfig({
       '@vscript/ir': resolveSource('./compiler/ir/src/index.ts'),
       '@vscript/bytecode': resolveSource('./compiler/bytecode/src/index.ts'),
       '@vscript/vm': resolveSource('./compiler/vm/src/index.ts'),
+      '@vscript/cli': resolveSource('./compiler/cli/src/index.ts'),
     },
   },
   test: {
