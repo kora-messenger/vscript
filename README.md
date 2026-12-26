@@ -24,7 +24,8 @@ otherwise.
 | Symbols, module graph, name resolver | **implemented**                                                   | `compiler/symbols`, `compiler/modules`, `compiler/resolver` |
 | Type checker                         | **implemented**                                                   | `compiler/checker`, 167 tests                               |
 | Intermediate representation          | **implemented**                                                   | `compiler/ir`, typed and lowered                            |
-| Bytecode compiler and validator      | **implemented**                                                   | `compiler/bytecode`, 24 tests                               |
+| Typed IR                             | **implemented**                                                   | `compiler/ir`, 6 tests                                      |
+| Bytecode compiler and validator      | **implemented**                                                   | `compiler/bytecode`, 18 tests                               |
 | Virtual machine                      | **implemented**                                                   | `compiler/vm`, 72 tests                                     |
 | `vsc` CLI and standard library       | not started                                                       | Milestone 8                                                 |
 | Package manager and registry         | not started                                                       | Milestone 9                                                 |
