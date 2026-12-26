@@ -18,19 +18,20 @@ otherwise.
 | ------------------------------------ | ----------------------------------------------------------------- | ----------------------------------------------------------- |
 | Language specification v0.1          | **implemented**                                                   | `specification/`, audited for internal consistency          |
 | Conformance suite                    | **implemented** (lexical, syntax and module categories checkable) | `conformance/`, 66 programs                                 |
-| Lexer                                | **implemented**                                                   | `compiler/lexer`, 137 tests                                 |
+| Lexer                                | **implemented**                                                   | `compiler/lexer`, 141 tests                                 |
 | Token dumper (`vsc-lex`)             | **implemented**                                                   | `compiler/lexer/src/dump.ts`                                |
-| Parser and AST                       | **implemented**                                                   | `compiler/ast`, `compiler/parser`, 161 tests                |
+| Parser and AST                       | **implemented**                                                   | `compiler/ast`, `compiler/parser`, 165 tests                |
 | Symbols, module graph, name resolver | **implemented**                                                   | `compiler/symbols`, `compiler/modules`, `compiler/resolver` |
-| Type checker                         | **implemented**                                                   | `compiler/checker`, 167 tests                               |
+| Type checker                         | **implemented**                                                   | `compiler/checker`, 186 tests                               |
 | Intermediate representation          | **implemented**                                                   | `compiler/ir`, typed and lowered                            |
 | Typed IR                             | **implemented**                                                   | `compiler/ir`, 6 tests                                      |
 | Bytecode compiler and validator      | **implemented**                                                   | `compiler/bytecode`, 18 tests                               |
-| Virtual machine                      | **implemented**                                                   | `compiler/vm`, 72 tests                                     |
-| `vsc` CLI and standard library       | not started                                                       | Milestone 8                                                 |
-| Package manager and registry         | not started                                                       | Milestone 9                                                 |
-| Formatter, language server, debugger | not started                                                       | Milestones 10–11                                            |
-| Native backend                       | not started                                                       | Milestone 12                                                |
+| Virtual machine                      | **implemented**                                                   | `compiler/vm`, 74 tests                                     |
+| `vsc` CLI                            | **implemented**                                                   | `compiler/cli`, 40 tests, `docs/CLI.md`                     |
+| Standard library modules             | **implemented** (`std/math`, `std/string`, `std/collections`)     | `stdlib/`, `STDLIB.md` §6                                   |
+| Package manager and registry         | not started                                                       | Milestone 8                                                 |
+| Formatter, language server, debugger | not started                                                       | Milestones 9–10                                             |
+| Native backend                       | not started                                                       | Milestone 11                                                |
 
 `phase-1/IMPLEMENTATION_PLAN.md` lists every milestone with its acceptance criteria.
 
@@ -38,16 +39,27 @@ otherwise.
 
 ```bash
 npm install
+npm run build
 
-npm run verify        # type check, lint, format check, tests, build
+node compiler/cli/dist/bin.js init demo      # a project: vsc.json, src/main.vs, src/greeting.vs
+node compiler/cli/dist/bin.js run demo       # Hello, world!
+node compiler/cli/dist/bin.js check demo     # type-check without running
+node compiler/cli/dist/bin.js build demo     # bytecode in demo/build/main.vsb
+node compiler/cli/dist/bin.js run examples/project
+
+npm run verify        # type check, lint, format check, build, tests
 
 node compiler/lexer/dist/dump.js examples/hello.vs   # tokens
 node compiler/parser/dist/cli.js examples/hello.vs   # syntax tree
 ```
 
+`vsc` is documented in `docs/CLI.md`.
+
 `vsc-lex` prints every token with its line, column, kind and literal value. `vsc-parse` prints the
 syntax tree and reports syntax errors. Both print diagnostics in the format of
 `specification/ERRORS.md` and exit 1 when a file has errors.
+
+`vsc check` and `vsc build` never execute a program; only `vsc run` does.
 
 ## The language in one screen
 
@@ -126,17 +138,26 @@ diagnostic codes, so a parser that reports the right code plus noise fails.
 
 ## Known limitations
 
-- Only the lexer, AST and parser exist. There is no type checker and no execution yet, so no
-  VScript program can be run today.
-- The conformance category `invalid/type` is declared but not checkable until Milestone 4.
+- There is no package manager and no registry: `MODULES.md` §8 leaves packages to a later milestone,
+  and a project is compiled from a source tree.
+- The standard library has three modules. `std/io`, `std/fs`, `std/time` and `std/json` need a
+  permission model that 0.1 does not have, so importing one reports `VSC4003`.
+- The standard library has no user-defined generics, so `std/collections` offers per-element-type
+  helpers (`sum`, `sumFloats`, `sortInts`, `sortStrings`) instead of one generic function.
+- Runtime failures report a line and column without a module name, because a source-map entry does
+  not carry a module id yet.
+- A nested function cannot capture an outer local (`VSC3018`); there are no closures.
+- `let` narrowing applies to the branch that tested for `nil`, so `if x == nil { return }` followed by
+  a use of `x` is still `VSC3003`. Write `if x != nil { ... }` instead.
 - The parser does not validate semantics: `a + b = c` parses, because whether a target is
   assignable is the checker's decision.
 - Nesting deeper than 256 parser levels is reported as `VSC2011` instead of being parsed, because
   the parser is recursive descent and must not overflow the stack.
 - `as` in an import is an ordinary identifier, not a keyword, so it could also be used as a name.
   Reserving it is a candidate change for 0.2.
-- Reference cycles will leak once the runtime exists; this is documented in `LANGUAGE.md` §14.
-- There is no remote package registry and no `vsc` command yet.
+- Reference cycles leak; the runtime counts allocations but does not collect them (`LANGUAGE.md` §14).
+- The conformance suite has no category for the standard library; its functions are covered by the
+  CLI and standard-library tests instead.
 
 ## Contributing
 
