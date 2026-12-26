@@ -24,6 +24,7 @@
   "dependencies": {
     "@vscript/bytecode": "0.1.0",
     "@vscript/checker": "0.1.0",
+    "@vscript/formatter": "0.1.0",
     "@vscript/ir": "0.1.0",
     "@vscript/lexer": "0.1.0",
     "@vscript/modules": "0.1.0",

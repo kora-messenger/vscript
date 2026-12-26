@@ -6,10 +6,11 @@
  * through the injected streams, which is what makes the commands testable without a subprocess.
  */
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 
 import { serializeProgram } from '@vscript/bytecode';
+import { format } from '@vscript/formatter';
 import type { Diagnostic } from '@vscript/lexer';
 import { createDiskFileSystem } from '@vscript/modules';
 import { runProgram, type RunResult } from '@vscript/vm';
@@ -35,17 +36,21 @@ usage:
   vsc check <file|directory>     parse, resolve and type-check, without running
   vsc run <file|directory>       compile, validate and execute
   vsc build <file|directory>     compile to build/<name>.vsb
+  vsc fmt <file|directory>       format source; --write to save, --check to verify
   vsc help                       show this text
   vsc version                    show the version
 
 options:
   --out <path>                   where build writes its artifact
   --max-steps <count>            instruction limit for run (default 5000000)
+  --write                        fmt: rewrite files in place
+  --check                        fmt: report files that are not formatted
 
 exit codes:
   0  success
   1  the program failed (runtime error, uncaught error, or limit reached)
-  2  the command was invalid, or the program did not compile or validate
+  1  fmt --check: at least one file is not formatted
+  2  the command was invalid, or the program did not compile, parse or validate
 `;
 
 interface ProjectConfig {
@@ -255,6 +260,8 @@ export function runCli(argv: readonly string[], io: CliIo): number {
   const positional: string[] = [];
   let out: string | undefined;
   let maxSteps: number | undefined;
+  let write = false;
+  let check = false;
   for (let index = 0; index < rest.length; index += 1) {
     const argument = rest[index];
     if (argument === undefined) continue;
@@ -278,6 +285,14 @@ export function runCli(argv: readonly string[], io: CliIo): number {
       index += 1;
       continue;
     }
+    if (argument === '--write') {
+      write = true;
+      continue;
+    }
+    if (argument === '--check') {
+      check = true;
+      continue;
+    }
     if (argument.startsWith('-')) {
       io.stderr(`${CLI_NAME}: unknown option '${argument}'\n`);
       return EXIT_USAGE;
@@ -298,9 +313,119 @@ export function runCli(argv: readonly string[], io: CliIo): number {
       return commandRun(positional[0], { maxSteps }, io);
     case 'build':
       return commandBuild(positional[0], out, io);
+    case 'fmt':
+      return commandFormat(positional, { write, check }, io);
     default:
       io.stderr(`${CLI_NAME}: unknown command '${command}'\n`);
       io.stderr(`Run '${CLI_NAME} help' for the list of commands.\n`);
       return EXIT_USAGE;
   }
+}
+
+/** Every `.vs` file under `directory`, skipping build output and installed packages. */
+function sourceFilesIn(directory: string): string[] {
+  const found: string[] = [];
+  const walk = (current: string): void => {
+    for (const entry of readdirSync(current, { withFileTypes: true }).sort((left, right) =>
+      left.name.localeCompare(right.name),
+    )) {
+      const absolute = join(current, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name === 'node_modules' || entry.name === 'build') continue;
+        walk(absolute);
+      } else if (entry.isFile() && entry.name.endsWith('.vs')) {
+        found.push(absolute);
+      }
+    }
+  };
+  walk(directory);
+  return found;
+}
+
+interface FormatFlags {
+  readonly write: boolean;
+  readonly check: boolean;
+}
+
+/**
+ * `vsc fmt`. With no flag it prints the formatted source of one file; `--write` saves, `--check`
+ * reports files that would change and exits 1. A directory is formatted as a whole project.
+ */
+function commandFormat(positional: readonly string[], flags: FormatFlags, io: CliIo): number {
+  const argument = positional[0];
+  if (argument === undefined) {
+    io.stderr(`${CLI_NAME}: fmt expected a file or a project directory\n`);
+    return EXIT_USAGE;
+  }
+  if (positional.length > 1) {
+    io.stderr(`${CLI_NAME}: fmt expected one target, got ${positional.length}\n`);
+    return EXIT_USAGE;
+  }
+  if (flags.write && flags.check) {
+    io.stderr(`${CLI_NAME}: --write and --check cannot be combined\n`);
+    return EXIT_USAGE;
+  }
+
+  const absolute = resolve(io.cwd, argument);
+  if (!existsSync(absolute)) {
+    io.stderr(`${CLI_NAME}: '${argument}' does not exist\n`);
+    return EXIT_USAGE;
+  }
+  const isDirectory = statSync(absolute).isDirectory();
+  if (isDirectory && readConfig(absolute) === undefined) {
+    io.stderr(`${CLI_NAME}: '${argument}' has no vsc.json, so it is not a project\n`);
+    return EXIT_USAGE;
+  }
+  if (!isDirectory && !argument.endsWith('.vs')) {
+    io.stderr(`${CLI_NAME}: '${argument}' is not a .vs file\n`);
+    return EXIT_USAGE;
+  }
+  const files = isDirectory ? sourceFilesIn(absolute) : [absolute];
+  if (files.length === 0) {
+    io.stderr(`${CLI_NAME}: no .vs files in '${argument}'\n`);
+    return EXIT_USAGE;
+  }
+
+  const showResult = !isDirectory && !flags.write && !flags.check;
+  let changed = 0;
+  let failed = 0;
+
+  for (const file of files) {
+    const name = isDirectory ? relativeName(absolute, file) : argument;
+    const source = readFileSync(file, 'utf8');
+    const result = format(source);
+    if (!result.ok) {
+      failed += 1;
+      reportDiagnostics(result.diagnostics, name, io);
+      continue;
+    }
+    if (showResult) {
+      // Printing the result is the point of the mode, so it is printed even when nothing changed.
+      io.stdout(result.code);
+      if (result.code !== source) changed += 1;
+      continue;
+    }
+    if (result.code === source) continue;
+    changed += 1;
+    if (flags.write) {
+      writeFileSync(file, result.code, 'utf8');
+      io.stdout(`formatted ${name}\n`);
+    } else {
+      io.stderr(`${name} is not formatted\n`);
+    }
+  }
+
+  if (failed > 0) return EXIT_USAGE;
+  if (flags.check) {
+    if (changed === 0) io.stdout(`${files.length} file(s) already formatted\n`);
+    return changed === 0 ? EXIT_OK : EXIT_PROGRAM_FAILED;
+  }
+  if (flags.write && changed === 0) io.stdout(`${files.length} file(s) already formatted\n`);
+  return EXIT_OK;
+}
+
+/** A path relative to the project directory, with forward slashes. */
+function relativeName(directory: string, file: string): string {
+  const base = directory.endsWith('/') ? directory : `${directory}/`;
+  return file.startsWith(base) ? file.slice(base.length) : file;
 }
