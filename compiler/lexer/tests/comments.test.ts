@@ -2,9 +2,9 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { SourceFile, tokenize } from '../src/index.js';
+import { SourceFile, tokenize, type LexResult } from '../src/index.js';
 
-function lex(text: string, collectComments = true) {
+function lex(text: string, collectComments = true): LexResult {
   return tokenize(new SourceFile('test.vs', text), { collectComments });
 }
 
