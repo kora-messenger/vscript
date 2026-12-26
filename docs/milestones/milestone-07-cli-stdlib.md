@@ -125,7 +125,14 @@ refusal on a failed check), the no-side-effect guarantees, and three working-dir
 ## Commits
 
 ```
-  filled in after the push
+  35239aa feat(modules): resolve std/... through a standard-library root
+  128060e feat(checker): Float and String intrinsics with documented contracts
+  588eb56 feat(ir): read a constant through a module alias
+  6fe8734 feat(vm): stop the pipeline after validation when execution is off
+  29c0cc3 feat(cli): the vsc command line
+  bd15bb2 feat(stdlib): std/math, std/string and std/collections
+  e015844 docs: ADR 0018, the CLI guide, the README and the milestone 7 report
+  31f072a test(conformance): check examples with the standard library behind them
 ```
 
 ## Known limitations
