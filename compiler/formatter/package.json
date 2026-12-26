@@ -1,0 +1,30 @@
+{
+  "name": "@vscript/formatter",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VScript code formatter: prints a parsed program back as canonical source",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@vscript/ast": "0.1.0",
+    "@vscript/lexer": "0.1.0",
+    "@vscript/parser": "0.1.0"
+  },
+  "devDependencies": {
+    "@vscript/modules": "0.1.0",
+    "@vscript/vm": "0.1.0"
+  }
+}
