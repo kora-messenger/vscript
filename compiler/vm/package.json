@@ -1,0 +1,31 @@
+{
+  "name": "@vscript/vm",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VScript virtual machine: values, frames, instruction dispatch and the run pipeline",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "vsc-run": "./dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@vscript/bytecode": "0.1.0",
+    "@vscript/checker": "0.1.0",
+    "@vscript/ir": "0.1.0",
+    "@vscript/lexer": "0.1.0",
+    "@vscript/modules": "0.1.0"
+  }
+}

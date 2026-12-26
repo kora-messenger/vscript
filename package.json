@@ -12,7 +12,7 @@
     "compiler/*"
   ],
   "scripts": {
-    "build": "npm run build -w @vscript/lexer && npm run build -w @vscript/ast && npm run build -w @vscript/parser && npm run build -w @vscript/symbols && npm run build -w @vscript/modules && npm run build -w @vscript/resolver && npm run build -w @vscript/checker && npm run build -w @vscript/ir && npm run build -w @vscript/bytecode",
+    "build": "npm run build -w @vscript/lexer && npm run build -w @vscript/ast && npm run build -w @vscript/parser && npm run build -w @vscript/symbols && npm run build -w @vscript/modules && npm run build -w @vscript/resolver && npm run build -w @vscript/checker && npm run build -w @vscript/ir && npm run build -w @vscript/bytecode && npm run build -w @vscript/vm",
     "clean": "rm -rf compiler/*/dist *.tsbuildinfo compiler/*/*.tsbuildinfo",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint .",

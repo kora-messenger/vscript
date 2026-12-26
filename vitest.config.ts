@@ -20,6 +20,7 @@ export default defineConfig({
       '@vscript/checker': resolveSource('./compiler/checker/src/index.ts'),
       '@vscript/ir': resolveSource('./compiler/ir/src/index.ts'),
       '@vscript/bytecode': resolveSource('./compiler/bytecode/src/index.ts'),
+      '@vscript/vm': resolveSource('./compiler/vm/src/index.ts'),
     },
   },
   test: {

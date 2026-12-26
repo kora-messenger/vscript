@@ -82,8 +82,9 @@ export const DiagnosticCode = {
   MissingExport: 'VSC4006',
   ModuleUsedAsValue: 'VSC4007',
 
-  // Compilation (VSC6xxx)
+  // Compilation and execution setup (VSC6xxx)
   UnsupportedConstruct: 'VSC6001',
+  NoEntryPoint: 'VSC6002',
 
   // Runtime (VSC5xxx)
   IntegerOverflow: 'VSC5001',
