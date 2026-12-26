@@ -21,6 +21,7 @@ import {
   boolValue,
   display,
   equals,
+  floatValue,
   intValue,
   listValue,
   mapEntryValue,
@@ -70,6 +71,21 @@ function expectKind<T extends Value['kind']>(
 
 function expectInt(name: string, value: Value | undefined): bigint {
   return expectKind(name, value, 'int').value;
+}
+
+/** A one-argument Float method. */
+function floatMethod(
+  name: string,
+  args: readonly Value[],
+  count: number,
+  operation: (value: number) => number,
+): Value {
+  arity(name, args, count);
+  return floatValue(operation(expectFloat(name, args[0])));
+}
+
+function expectFloat(name: string, value: Value | undefined): number {
+  return expectKind(name, value, 'float').value;
 }
 
 function expectString(name: string, value: Value | undefined): string {
@@ -126,6 +142,25 @@ const BUILTINS: ReadonlyMap<string, Builtin> = new Map<string, Builtin>([
     },
   ],
 
+  // Float intrinsics (STDLIB.md §4.3). The language cannot compute these from arithmetic alone.
+  ['float.sqrt', (args) => floatMethod('Float.sqrt', args, 1, Math.sqrt)],
+  ['float.sin', (args) => floatMethod('Float.sin', args, 1, Math.sin)],
+  ['float.cos', (args) => floatMethod('Float.cos', args, 1, Math.cos)],
+  ['float.tan', (args) => floatMethod('Float.tan', args, 1, Math.tan)],
+  ['float.floor', (args) => floatMethod('Float.floor', args, 1, Math.floor)],
+  ['float.ceil', (args) => floatMethod('Float.ceil', args, 1, Math.ceil)],
+  ['float.round', (args) => floatMethod('Float.round', args, 1, Math.round)],
+  ['float.trunc', (args) => floatMethod('Float.trunc', args, 1, Math.trunc)],
+  [
+    'float.pow',
+    (args) => {
+      arity('Float.pow', args, 2);
+      return floatValue(
+        Math.pow(expectFloat('Float.pow', args[0]), expectFloat('Float.pow', args[1])),
+      );
+    },
+  ],
+
   // String
   [
     'string.length',
@@ -176,6 +211,88 @@ const BUILTINS: ReadonlyMap<string, Builtin> = new Map<string, Builtin>([
     (args) => {
       arity('String.toString', args, 1);
       return stringValue(expectString('String.toString', args[0]));
+    },
+  ],
+
+  [
+    'string.toUpperCase',
+    (args) => {
+      arity('String.toUpperCase', args, 1);
+      return stringValue(expectString('String.toUpperCase', args[0]).toUpperCase());
+    },
+  ],
+  [
+    'string.toLowerCase',
+    (args) => {
+      arity('String.toLowerCase', args, 1);
+      return stringValue(expectString('String.toLowerCase', args[0]).toLowerCase());
+    },
+  ],
+  [
+    'string.trim',
+    (args) => {
+      arity('String.trim', args, 1);
+      return stringValue(expectString('String.trim', args[0]).trim());
+    },
+  ],
+  [
+    'string.indexOf',
+    (args) => {
+      arity('String.indexOf', args, 2);
+      return intValue(
+        BigInt(
+          expectString('String.indexOf', args[0]).indexOf(expectString('String.indexOf', args[1])),
+        ),
+      );
+    },
+  ],
+  [
+    'string.replace',
+    (args) => {
+      arity('String.replace', args, 3);
+      const receiver = expectString('String.replace', args[0]);
+      const from = expectString('String.replace', args[1]);
+      if (from.length === 0) {
+        fault(DiagnosticCode.InvalidBytecode, 'String.replace requires a non-empty pattern');
+      }
+      return stringValue(receiver.split(from).join(expectString('String.replace', args[2])));
+    },
+  ],
+  [
+    'string.split',
+    (args) => {
+      arity('String.split', args, 2);
+      const receiver = expectString('String.split', args[0]);
+      const separator = expectString('String.split', args[1]);
+      const parts = separator.length === 0 ? [...receiver] : receiver.split(separator);
+      return listValue(parts.map((part) => stringValue(part)));
+    },
+  ],
+  [
+    'string.substring',
+    (args) => {
+      arity('String.substring', args, 3);
+      const receiver = expectString('String.substring', args[0]);
+      const characters = [...receiver];
+      const start = expectInt('String.substring', args[1]);
+      const end = expectInt('String.substring', args[2]);
+      if (start < 0n || end > BigInt(characters.length) || start > end) {
+        fault(
+          DiagnosticCode.IndexOutOfRange,
+          `String.substring: ${start.toString()}..${end.toString()} is out of range for a string of ${characters.length}`,
+        );
+      }
+      return stringValue(characters.slice(Number(start), Number(end)).join(''));
+    },
+  ],
+
+  [
+    'string.compareTo',
+    (args) => {
+      arity('String.compareTo', args, 2);
+      const left = expectString('String.compareTo', args[0]);
+      const right = expectString('String.compareTo', args[1]);
+      return intValue(BigInt(left < right ? -1 : left > right ? 1 : 0));
     },
   ],
 

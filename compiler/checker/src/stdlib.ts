@@ -42,6 +42,14 @@ const STRING_METHODS: readonly MethodShape[] = [
   { name: 'startsWith', parameters: [STRING], returnType: BOOL, mutates: false },
   { name: 'endsWith', parameters: [STRING], returnType: BOOL, mutates: false },
   { name: 'toString', parameters: [], returnType: STRING, mutates: false },
+  { name: 'toUpperCase', parameters: [], returnType: STRING, mutates: false },
+  { name: 'toLowerCase', parameters: [], returnType: STRING, mutates: false },
+  { name: 'trim', parameters: [], returnType: STRING, mutates: false },
+  { name: 'indexOf', parameters: [STRING], returnType: INT, mutates: false },
+  { name: 'replace', parameters: [STRING, STRING], returnType: STRING, mutates: false },
+  { name: 'split', parameters: [STRING], returnType: listOf(STRING), mutates: false },
+  { name: 'substring', parameters: [INT, INT], returnType: STRING, mutates: false },
+  { name: 'compareTo', parameters: [STRING], returnType: INT, mutates: false },
 ];
 
 const INT_METHODS: readonly MethodShape[] = [
@@ -53,6 +61,15 @@ const INT_METHODS: readonly MethodShape[] = [
 ];
 
 const FLOAT_METHODS: readonly MethodShape[] = [
+  { name: 'sqrt', parameters: [], returnType: FLOAT, mutates: false },
+  { name: 'pow', parameters: [FLOAT], returnType: FLOAT, mutates: false },
+  { name: 'sin', parameters: [], returnType: FLOAT, mutates: false },
+  { name: 'cos', parameters: [], returnType: FLOAT, mutates: false },
+  { name: 'tan', parameters: [], returnType: FLOAT, mutates: false },
+  { name: 'floor', parameters: [], returnType: FLOAT, mutates: false },
+  { name: 'ceil', parameters: [], returnType: FLOAT, mutates: false },
+  { name: 'round', parameters: [], returnType: FLOAT, mutates: false },
+  { name: 'trunc', parameters: [], returnType: FLOAT, mutates: false },
   { name: 'toString', parameters: [], returnType: STRING, mutates: false },
   { name: 'abs', parameters: [], returnType: FLOAT, mutates: false },
   { name: 'toInt', parameters: [], returnType: INT, mutates: false },
@@ -60,6 +77,14 @@ const FLOAT_METHODS: readonly MethodShape[] = [
 
 const BOOL_METHODS: readonly MethodShape[] = [
   { name: 'toString', parameters: [], returnType: STRING, mutates: false },
+  { name: 'toUpperCase', parameters: [], returnType: STRING, mutates: false },
+  { name: 'toLowerCase', parameters: [], returnType: STRING, mutates: false },
+  { name: 'trim', parameters: [], returnType: STRING, mutates: false },
+  { name: 'indexOf', parameters: [STRING], returnType: INT, mutates: false },
+  { name: 'replace', parameters: [STRING, STRING], returnType: STRING, mutates: false },
+  { name: 'split', parameters: [STRING], returnType: listOf(STRING), mutates: false },
+  { name: 'substring', parameters: [INT, INT], returnType: STRING, mutates: false },
+  { name: 'compareTo', parameters: [STRING], returnType: INT, mutates: false },
 ];
 
 const LIST_METHODS: readonly MethodShape[] = [
@@ -179,4 +204,30 @@ export function isConversionName(name: string): name is ConversionTarget {
   return name === 'Int' || name === 'Float' || name === 'String';
 }
 
-export const PRELUDE_FUNCTION_NAMES: readonly string[] = ['print', 'println', 'eprintln'];
+export interface FunctionContract {
+  readonly name: string;
+  /** Fixed parameter types, or null when the function takes one argument of any type. */
+  readonly parameters: readonly Type[] | null;
+  readonly returnType: Type;
+}
+
+/**
+ * Prelude functions, which need no import (`STDLIB.md` §3). The math ones are intrinsics because
+ * the language has no way to compute them from arithmetic alone.
+ */
+export const PRELUDE_FUNCTIONS: ReadonlyMap<string, FunctionContract> = new Map<
+  string,
+  FunctionContract
+>(
+  [
+    { name: 'print', parameters: null, returnType: UNIT },
+    { name: 'println', parameters: null, returnType: UNIT },
+    { name: 'eprintln', parameters: null, returnType: UNIT },
+  ].map((contract) => [contract.name, contract]),
+);
+
+export const PRELUDE_FUNCTION_NAMES: readonly string[] = [...PRELUDE_FUNCTIONS.keys()];
+
+export function preludeFunction(name: string): FunctionContract | undefined {
+  return PRELUDE_FUNCTIONS.get(name);
+}

@@ -34,7 +34,7 @@ import type { Module, ModuleFileSystem } from '@vscript/modules';
 import { analyze, type AnalysisResult, type ModuleAnalysis } from '@vscript/resolver';
 import { SymbolKind, type Symbol } from '@vscript/symbols';
 
-import { conversionResult, isConversionName, lookupMethod } from './stdlib.js';
+import { conversionResult, isConversionName, lookupMethod, preludeFunction } from './stdlib.js';
 import {
   BOOL,
   ERROR,
@@ -381,6 +381,9 @@ class ModuleChecker {
       );
     }
     this.types.set(declaration, declared);
+    // Record the type on the symbol too, so another module can read `alias.NAME`.
+    const symbol = this.symbolOf(declaration);
+    if (symbol !== undefined) this.registry.symbolTypes.set(symbol.id, declared);
   }
 
   private checkFunction(
@@ -1457,15 +1460,44 @@ class ModuleChecker {
         return ERROR;
       }
       if (symbol !== undefined && symbol.kind === SymbolKind.BuiltinFunction) {
-        if (expression.arguments.length !== 1) {
+        const contract = preludeFunction(symbol.name);
+        if (contract === undefined) {
+          this.report(
+            DiagnosticCode.NotCallable,
+            `'${symbol.name}' is not a prelude function`,
+            callee.span,
+          );
+          for (const argument of expression.arguments) this.checkExpression(argument.value);
+          return ERROR;
+        }
+        const parameters = contract.parameters;
+        if (parameters === null) {
+          // print and its siblings take exactly one argument of any type.
+          if (expression.arguments.length !== 1) {
+            this.report(
+              DiagnosticCode.ArgumentMismatch,
+              `${symbol.name} takes exactly one argument, found ${expression.arguments.length}`,
+              expression.span,
+            );
+          }
+          for (const argument of expression.arguments) this.checkExpression(argument.value);
+          return contract.returnType;
+        }
+        if (expression.arguments.length !== parameters.length) {
           this.report(
             DiagnosticCode.ArgumentMismatch,
-            `${symbol.name} takes exactly one argument, found ${expression.arguments.length}`,
+            `${symbol.name} takes ${parameters.length} argument${parameters.length === 1 ? '' : 's'}, found ${expression.arguments.length}`,
             expression.span,
           );
         }
-        for (const argument of expression.arguments) this.checkExpression(argument.value);
-        return UNIT;
+        expression.arguments.forEach((argument, index) => {
+          const parameterType = parameters[index];
+          const argumentType = this.checkExpression(argument.value, parameterType);
+          if (parameterType !== undefined) {
+            this.checkArgument(argumentType, parameterType, argument.value.span, index + 1);
+          }
+        });
+        return contract.returnType;
       }
     }
 

@@ -71,14 +71,22 @@ without parentheses is `VSC3031` unless the member is a field.
 
 ### 4.1 `String`
 
-| Method                               | Returns  | Notes                           |
-| ------------------------------------ | -------- | ------------------------------- |
-| `length() -> Int`                    | `Int`    | number of Unicode scalar values |
-| `isEmpty() -> Bool`                  | `Bool`   | true when length is zero        |
-| `contains(needle: String) -> Bool`   | `Bool`   | substring test                  |
-| `startsWith(prefix: String) -> Bool` | `Bool`   | prefix test                     |
-| `endsWith(suffix: String) -> Bool`   | `Bool`   | suffix test                     |
-| `toString() -> String`               | `String` | identity                        |
+| Method                                                    | Returns        | Notes                             |
+| --------------------------------------------------------- | -------------- | --------------------------------- |
+| `length() -> Int`                                         | `Int`          | number of Unicode scalar values   |
+| `isEmpty() -> Bool`                                       | `Bool`         | true when length is zero          |
+| `contains(needle: String) -> Bool`                        | `Bool`         | substring test                    |
+| `startsWith(prefix: String) -> Bool`                      | `Bool`         | prefix test                       |
+| `endsWith(suffix: String) -> Bool`                        | `Bool`         | suffix test                       |
+| `toString() -> String`                                    | `String`       | identity                          |
+| `toUpperCase() -> String`                                 | `String`       | Unicode uppercase                 |
+| `toLowerCase() -> String`                                 | `String`       | Unicode lowercase                 |
+| `trim() -> String`                                        | `String`       | removes leading/trailing space    |
+| `indexOf(needle: String) -> Int`                          | `Int`          | position, or `-1` when absent     |
+| `replace(pattern: String, replacement: String) -> String` | `String`       | every occurrence                  |
+| `split(separator: String) -> List<String>`                | `List<String>` | empty separator splits characters |
+| `substring(start: Int, end: Int) -> String`               | `String`       | `VSC5003` when out of range       |
+| `compareTo(other: String) -> Int`                         | `Int`          | negative, zero or positive        |
 
 `String` has no index operator in 0.1 (`VSC3030`), and no character type exists.
 
@@ -94,11 +102,20 @@ without parentheses is `VSC3031` unless the member is a field.
 
 ### 4.3 `Float`
 
-| Method                 | Returns  | Notes                                         |
-| ---------------------- | -------- | --------------------------------------------- |
-| `toString() -> String` | `String` | shortest round-trip representation            |
-| `abs() -> Float`       | `Float`  |                                               |
-| `toInt() -> Int`       | `Int`    | truncates toward zero; `VSC5007` out of range |
+| Method                          | Returns  | Notes                                         |
+| ------------------------------- | -------- | --------------------------------------------- |
+| `toString() -> String`          | `String` | shortest round-trip representation            |
+| `abs() -> Float`                | `Float`  |                                               |
+| `toInt() -> Int`                | `Int`    | truncates toward zero; `VSC5007` out of range |
+| `sqrt() -> Float`               | `Float`  | `NaN` for a negative value                    |
+| `pow(exponent: Float) -> Float` | `Float`  |                                               |
+| `sin() -> Float`                | `Float`  | radians                                       |
+| `cos() -> Float`                | `Float`  | radians                                       |
+| `tan() -> Float`                | `Float`  | radians                                       |
+| `floor() -> Float`              | `Float`  | integral value, still a `Float`               |
+| `ceil() -> Float`               | `Float`  | integral value, still a `Float`               |
+| `round() -> Float`              | `Float`  | halves round up                               |
+| `trunc() -> Float`              | `Float`  | toward zero                                   |
 
 ### 4.4 `Bool`
 
@@ -168,7 +185,90 @@ format as follows, and the checker treats these as total:
 - Enum: the member name.
 - `nil`: `nil`.
 
-## 6. What is deliberately absent
+## 6. Standard-library modules
+
+Three modules ship in `stdlib/` and are imported by name (`MODULES.md` §7):
+
+```vs
+import "std/math" as math
+import "std/string" as text
+import "std/collections" as collections
+```
+
+They are ordinary VScript modules, compiled from source by the same pipeline as project code. Their
+functions are not part of the prelude: a program must import them.
+
+### 6.1 `std/math`
+
+Constants `PI`, `E`, `TAU` (`Float`).
+
+| Function                                                    | Returns | Notes                                          |
+| ----------------------------------------------------------- | ------- | ---------------------------------------------- |
+| `abs(value: Float) -> Float`                                | `Float` |                                                |
+| `absInt(value: Int) -> Int`                                 | `Int`   | the `Int` minimum overflows, as `Int.abs` does |
+| `min(left, right: Float) -> Float`                          | `Float` |                                                |
+| `max(left, right: Float) -> Float`                          | `Float` |                                                |
+| `minInt(left, right: Int) -> Int`                           | `Int`   |                                                |
+| `maxInt(left, right: Int) -> Int`                           | `Int`   |                                                |
+| `clamp(value, lowest, highest: Float) -> Float`             | `Float` |                                                |
+| `sqrt(value: Float) -> Float`                               | `Float` | wraps `Float.sqrt`; `NaN` for a negative value |
+| `power(base, exponent: Float) -> Float`                     | `Float` | wraps `Float.pow`                              |
+| `floor`, `ceil`, `round`, `truncate(value: Float) -> Float` | `Float` | wrap the same-named `Float` methods            |
+| `sin`, `cos`, `tan(radians: Float) -> Float`                | `Float` | radians                                        |
+| `toRadians(degrees: Float) -> Float`                        | `Float` |                                                |
+| `toDegrees(radians: Float) -> Float`                        | `Float` |                                                |
+| `sign(value: Float) -> Int`                                 | `Int`   | `-1`, `0` or `1`                               |
+| `hypot(left, right: Float) -> Float`                        | `Float` |                                                |
+
+The `Float` methods behind these wrappers are normative in §4.3. They exist as methods rather than
+prelude functions because a module function with the same name would shadow them, and the wrapper
+would recurse (ADR 0018).
+
+### 6.2 `std/string`
+
+`isEmpty`, `upper`, `lower`, `trim`, `contains`, `startsWith`, `endsWith`, `indexOf`, `replace`,
+`split`, `substring`, `repeat`, `reverse`, `join`, `padStart`.
+
+| Function                                                          | Returns        | Notes                                 |
+| ----------------------------------------------------------------- | -------------- | ------------------------------------- |
+| `isEmpty(value: String) -> Bool`                                  | `Bool`         |                                       |
+| `upper`, `lower`, `trim(value: String) -> String`                 | `String`       |                                       |
+| `contains`, `startsWith`, `endsWith(value, part: String) -> Bool` | `Bool`         |                                       |
+| `indexOf(value, needle: String) -> Int`                           | `Int`          | `-1` when absent                      |
+| `replace(value, pattern, replacement: String) -> String`          | `String`       | every occurrence                      |
+| `split(value, separator: String) -> List<String>`                 | `List<String>` | empty separator splits characters     |
+| `substring(value: String, start: Int, end: Int) -> String`        | `String`       | `VSC5003` out of range                |
+| `repeat(value: String, count: Int) -> String`                     | `String`       | a count below one is the empty string |
+| `reverse(value: String) -> String`                                | `String`       | by Unicode scalar value               |
+| `join(parts: List<String>, separator: String) -> String`          | `String`       |                                       |
+| `padStart(value: String, width: Int, fill: String) -> String`     | `String`       | empty `fill` changes nothing          |
+
+### 6.3 `std/collections`
+
+The language has no user-defined generics yet, so these are per-element-type helpers.
+
+| Function                                                           | Returns                                      |
+| ------------------------------------------------------------------ | -------------------------------------------- |
+| `sum(values: List<Int>) -> Int`                                    | `Int`                                        |
+| `sumFloats(values: List<Float>) -> Float`                          | `Float`                                      |
+| `average(values: List<Float>) -> Float?`                           | `Float?`, `nil` when empty                   |
+| `minInt`, `maxInt(values: List<Int>) -> Int?`                      | `Int?`, `nil` when empty                     |
+| `minFloat`, `maxFloat(values: List<Float>) -> Float?`              | `Float?`, `nil` when empty                   |
+| `maxLength(values: List<String>) -> String?`                       | `String?`, `nil` when empty                  |
+| `containsInt`, `containsString(values, needle) -> Bool`            | `Bool`                                       |
+| `indexOfInt`, `indexOfString(values, needle) -> Int?`              | `Int?`, `nil` when absent                    |
+| `countInt(values: List<Int>, needle: Int) -> Int`                  | `Int`                                        |
+| `sortInts(values: List<Int>) -> List<Int>`                         | a new ascending list; the input is unchanged |
+| `sortStrings(values: List<String>) -> List<String>`                | ascending by `String.compareTo`              |
+| `reverseInts`, `reverseStrings(values) -> List<T>`                 | a new list                                   |
+| `uniqueInts`, `uniqueStrings(values) -> List<T>`                   | first-seen order                             |
+| `takeInts`, `dropInts(values: List<Int>, count: Int) -> List<Int>` | a new list                                   |
+| `mapGetOrInt(entries, key: String, fallback: Int) -> Int`          | `Int`                                        |
+| `mapGetOrString(entries, key: String, fallback: String) -> String` | `String`                                     |
+| `mapKeys(entries: Map<String, Int>) -> List<String>`               | insertion order                              |
+| `mapValues(entries: Map<String, Int>) -> List<Int>`                | insertion order                              |
+
+## 7. What is deliberately absent
 
 `String.split`, regular expressions, file and network access, `std/*` modules, iterators other than
 `List`, `Map` and ranges, and any form of user-defined generic type or operator overloading. They
