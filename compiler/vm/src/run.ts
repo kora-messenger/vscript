@@ -15,8 +15,10 @@ import { check } from '@vscript/checker';
 import { lower } from '@vscript/ir';
 import { sortDiagnostics, type Diagnostic } from '@vscript/lexer';
 import {
+  createCompositeFileSystem,
   createDiskFileSystem,
   createMemoryFileSystem,
+  createStandardLibraryFileSystem,
   type ModuleFileSystem,
 } from '@vscript/modules';
 
@@ -24,11 +26,13 @@ import { execute, type ExecutionOptions, type ExecutionResult } from './vm.js';
 
 export interface RunOptions extends ExecutionOptions {
   readonly maxDiagnostics?: number;
+  /** Set false to stop after validation: check and build never run the program. */
+  readonly execute?: boolean;
 }
 
 export interface RunResult {
   /** The last stage that ran. 'execute' means the program actually ran. */
-  readonly stage: 'analysis' | 'compile' | 'validate' | 'execute';
+  readonly stage: 'analysis' | 'compile' | 'validate' | 'checked' | 'execute';
   readonly diagnostics: readonly Diagnostic[];
   readonly program: BytecodeProgram | undefined;
   readonly execution: ExecutionResult | undefined;
@@ -39,7 +43,9 @@ export function runProgram(
   fs: ModuleFileSystem,
   options: RunOptions = {},
 ): RunResult {
-  const checked = check(entryPath, fs, options);
+  // `std/...` resolves to the shipped standard library; everything else to the project.
+  const project = createCompositeFileSystem(fs, createStandardLibraryFileSystem());
+  const checked = check(entryPath, project, options);
   if (checked.hasErrors) {
     return {
       stage: 'analysis',
@@ -87,6 +93,16 @@ export function runProgram(
     return {
       stage: 'validate',
       diagnostics: validation.diagnostics,
+      program,
+      execution: undefined,
+    };
+  }
+
+  if (options.execute === false) {
+    // check and build stop after validation: an analysed program is never run.
+    return {
+      stage: 'checked',
+      diagnostics: sortDiagnostics([...checked.diagnostics]),
       program,
       execution: undefined,
     };
