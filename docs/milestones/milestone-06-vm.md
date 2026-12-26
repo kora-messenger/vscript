@@ -83,7 +83,9 @@ library modules report `VSC6002` instead of being claimed as executed.
 ## 9. Commit SHAs
 
 ```
-  see the push that follows this report
+  c09195e feat(vm): a virtual machine that executes bytecode version 1
+  28cbea2 fix(compiler): what the VM exposed in the stages before it
+  604105e docs: the VM ADR, execution semantics, status and the milestone report
 ```
 
 ## 10. Remaining limitations
